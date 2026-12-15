@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c9bcff">
+<title>В дружбу</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><b>В дружбу<span>✦</span></b><button id="peer" hidden>Позвать друга</button></header>
+<p id="error" role="alert"></p>
+<section>
+<svg viewBox="0 0 320 145" width="310" aria-hidden="true">
+<defs>
+<g id="cat" stroke="#20192c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M37 145Q15 123 31 84L29 37Q29 27 38 32L69 51Q84 47 99 51L122 32Q131 27 131 38L129 81Q144 117 126 145"/>
+<path d="M63 81l9 4-9 5M104 80l-8 5 8 4M78 94q4 7 8 0 4 7 8 0" fill="none"/>
+<path d="M104 133Q124 117 139 71C146 52 164 62 159 82Q154 117 141 145"/>
+<path d="M50 99l5-5m3 7 5-5" stroke="#ff827a"/>
+</g></defs>
+<use href="#cat" fill="#fffdf8"/>
+<use href="#cat" transform="translate(320 0) scale(-1 1)" fill="#ffb452"/>
+<path d="M160 40V18M144 45l-10-12M176 45l10-12" stroke="#20192c" stroke-width="5" stroke-linecap="round"/>
+<path d="M12 5q0 17 12 17Q12 22 12 39Q12 22 0 22Q12 22 12 5M302 59q0 16 13 16-13 0-13 16 0-16-13-16 13 0 13-16" fill="#fff"/>
+</svg>
+<article>
+<strong>Друг у тебя</strong>
+<div id="score">100%</div>
+<b id="rank">Свой в доску</b>
+<footer>Ты у друга <b id="mine">100%</b></footer>
+</article>
+</section>
+<div class="actions">
+<button id="minus" disabled><i>−</i> В дружбу</button>
+<button id="plus" disabled><i>+</i> В дружбу</button>
+</div>
+<h2>За что?</h2>
+<div id="history"></div>
+</main>
+<dialog id="modal">
+<button type="button" id="close" aria-label="Закрыть">×</button><form>
+<h2 id="title"></h2>
+<label>Сколько процентов?<input id="amount" type="number" inputmode="numeric" min="1" max="9007199254740991" required></label>
+<label>За что? <small>Можно пропустить</small><input id="reason" maxlength="120" placeholder="Например, скинул годный мем"></label>
+<button id="send">Записать</button>
+<p id="warning" role="alert"></p>
+</form>
+<div id="link" hidden><h2>Ссылка для друга</h2>Отправь её только другу. По ней можно менять твой счёт.<input id="url" aria-label="Ссылка для друга" readonly><button id="copy">Скопировать</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</html>

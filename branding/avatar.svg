@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 256 256">
+<title>В дружбу — дай пять!</title>
+<rect width="256" height="256" fill="#c9bcff"/>
+<defs>
+<g id="cat">
+ <path d="M-15 265Q-10 216 12 191Q-8 164 14 121L22 78Q24 68 33 75L59 96Q68 93 79 94L100 77Q109 70 109 83L108 126Q117 143 114 163L128 266Z"/>
+ <path d="M37 134l12 6-12 6M87 131l-11 8 12 4M54 153q6 8 11-1 6 8 11-1" fill="none" stroke-width="5.6"/>
+ <path d="M26 159l4-6m5 7 4-6" stroke="#ff827a" stroke-width="4.5"/>
+ <path d="M68 212Q92 190 101 141C105 119 128 120 128 141L128 260"/>
+</g></defs>
+<g stroke="#20192c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+ <use xlink:href="#cat" fill="#fffdf8"/>
+ <use xlink:href="#cat" transform="translate(256 0) scale(-1 1)" fill="#ffb452"/>
+ <g transform="translate(128 45) rotate(-9)" fill="#ffe573">
+  <circle cx="-16" cy="-13" r="9"/><circle cx="16" cy="13" r="9"/>
+  <path d="M-14 21L14-21" stroke-width="9"/>
+ </g>
+ <path d="M128 109V92m-7 21-5-7m19 7 5-7" stroke-width="4.7"/>
+</g>
+<path id="spark" fill="white" d="M67 37Q69 53 82 54Q69 56 67 72Q65 56 52 54Q65 53 67 37"/>
+<use xlink:href="#spark" transform="translate(256 0) scale(-1 1)"/>
+</svg>

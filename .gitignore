@@ -1,0 +1,13 @@
+data.json*
+output/
+
+.env
+telegram.json*
+.env.*
+!.env.example
+*.env
+*.log
+node_modules/
+*.pem
+*.key
+.DS_Store

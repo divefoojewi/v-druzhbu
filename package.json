@@ -1,0 +1,16 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "lan": "HOST=0.0.0.0 node server.js",
+    "telegram": "node --env-file=.env -e \"if(!process.env.BOT_TOKEN || !process.env.APP_URL) throw Error(\\\"Заполни BOT_TOKEN и APP_URL в .env\\\")\" && node --env-file=.env server.js",
+    "preview": "bash preview.sh",
+    "test": "node --test",
+    "build": "node build-demo.js"
+  },
+  "name": "v-druzhbu",
+  "engines": {
+    "node": ">=24.2"
+  }
+}
