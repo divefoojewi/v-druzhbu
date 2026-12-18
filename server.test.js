@@ -155,3 +155,47 @@ test('Группа, доступ к истории и награды', async (t)
   assert.deepEqual(read(b).friends[0].scores, ['100', '100'])
   store.close()
 })
+
+test('Обновление приходит в личные чаты один раз, с кнопкой приложения', async (t) => {
+  const { openStore } = await import('./store.js')
+  const { createBot } = await import('./telegram.js')
+  const dir = mkdtempSync(join(tmpdir(), 'release-'))
+  t.after(() => rmSync(dir, { recursive: true }))
+  const file = join(dir, 'telegram.json')
+  writeFileSync(
+    file,
+    JSON.stringify({
+      players: [
+        { id: 11, name: 'А' },
+        { id: 22, name: 'Б' },
+      ],
+      keys: ['a', 'b'],
+      events: [],
+    }),
+  )
+  const messages = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    messages.push({ url, ...JSON.parse(options.body) })
+    return { json: async () => ({ ok: true }) }
+  })
+  const send = async () => {
+    const store = openStore(file, true)
+    try {
+      await createBot('mock', 'https://example.org', store).announce()
+      store.join('33', 'В')
+    } finally {
+      store.close()
+    }
+  }
+  await send()
+  await send()
+  assert.deepEqual(
+    messages.map((m) => m.chat_id),
+    [11, 22],
+  )
+  for (const m of messages) {
+    assert.match(m.url, /sendMessage$/)
+    assert.match(m.text, /Вышло обновление/)
+    assert.equal(m.reply_markup.inline_keyboard[0][0].web_app.url, 'https://example.org/tg')
+  }
+})

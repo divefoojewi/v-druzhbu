@@ -48,6 +48,7 @@ export function openStore(file, telegram) {
    CREATE TABLE IF NOT EXISTS profiles(uid INTEGER PRIMARY KEY REFERENCES users, value TEXT);
    CREATE TABLE IF NOT EXISTS rooms(id INTEGER PRIMARY KEY,name TEXT,members TEXT,events TEXT);
    CREATE TABLE IF NOT EXISTS room_links(code TEXT PRIMARY KEY,room INTEGER REFERENCES rooms,expires INTEGER);
+   CREATE TABLE IF NOT EXISTS releases(version TEXT PRIMARY KEY, last_id INTEGER, max_id INTEGER);
    CREATE TABLE IF NOT EXISTS config(mode INTEGER);`)
     const config = get('SELECT * FROM config')
     if (config) {
@@ -71,6 +72,22 @@ export function openStore(file, telegram) {
   })
   const user = (auth) => get('SELECT * FROM users WHERE auth=?', String(auth))
   const byId = (id) => get('SELECT * FROM users WHERE id=?', id)
+  function nextRecipient(version) {
+    return transaction(() => {
+      // Freeze the audience on the first launch, even if the database is empty.
+      run('INSERT OR IGNORE INTO releases SELECT ?, 0, coalesce(max(id),0) FROM users', version)
+      const person = get(
+        `SELECT id,auth FROM users JOIN releases ON version=?
+         WHERE id>last_id AND id<=max_id AND auth GLOB '[1-9]*'
+         AND auth NOT GLOB '*[^0-9]*' AND length(auth)<=16 ORDER BY id LIMIT 1`,
+        version,
+      )
+      if (!person) return
+      // Claim before sending so a restart cannot repeat a delivered message.
+      run('UPDATE releases SET last_id=? WHERE version=?', person.id, version)
+      return person.auth
+    })
+  }
   function roomInvite(uid, id) {
     if (
       !get(
@@ -205,5 +222,5 @@ export function openStore(file, telegram) {
       )
     return { data: { ...features, friends, selected, name: byId(uid).name }, notification, extra }
   }
-  return { user, byId, join, invite, roomInvite, view, close: () => db.close() }
+  return { user, byId, join, invite, roomInvite, view, nextRecipient, close: () => db.close() }
 }

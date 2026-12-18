@@ -71,4 +71,14 @@ npm run build  # собрать demo.html после изменений в publi
 
 [Dockerfile](Dockerfile) и [amvera.yml](amvera.yml) рассчитаны на перенос **уже созданной пары**. Контейнер ждёт `/data/telegram.json` или `/data/telegram.json.sqlite` и токен. Укажи `BOT_TOKEN` в секретах запуска или в закрытом файле `/data/bot.env`, а `APP_URL` — в переменных окружения. Используй одну реплику, порт 3000 и постоянный диск в `/data`. Проверка доступности — `GET /health`.
 
+При запуске контейнера с `REQUIRE_PAIR=1` бот отправляет объявление о версии `v2-groups` действующим игрокам в личные чаты. SQLite хранит прогресс рассылки. После перезапуска бот продолжит со следующего получателя. Пропущенные из-за ошибки доставки сообщения автоматически не повторяются.
+
 Команда `bash package-amvera.sh` собирает архив кода в `output/`. При обновлении загружай только код, чтобы сохранить текущую историю.
+
+## Автопубликация на Amvera
+
+После отправки в `main` [GitHub Actions](https://github.com/divefoojewi/v-druzhbu/actions/workflows/amvera.yml) запускает тесты на Node.js 24 и собирает архив. Затем отдельный коммит с файлами из архива попадает в ветку `master` проекта Amvera. История ветки сохраняется. Диск `/data` и настройки бота остаются в Amvera.
+
+Для доступа используется секрет репозитория `AMVERA_SSH_KEY_B64` с закрытым ключом SSH в Base64. Открытый ключ `v-druzhbu-actions` добавлен в аккаунт Amvera. Отпечаток сервера для `.github/amvera_known_hosts` можно сверить с [документацией Amvera](https://docs.amvera.ru/common_questions/ssh_connection.html).
+
+Шаг `Verify live revision` проверяет заголовок `X-App-Revision` на `/health`. Если код отправлен, а версия не сменилась, проверь логи сборки и запуска в Amvera. Для повторной публикации актуальной версии выбери **Actions → Deploy to Amvera → Run workflow → main**.

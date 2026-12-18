@@ -1,0 +1,65 @@
+name: Deploy to Amvera
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amvera-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'divefoojewi/v-druzhbu'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test and package
+        run: |
+          npm test
+          bash package-amvera.sh
+      - name: Push code to Amvera master
+        env:
+          DEPLOY_KEY: ${{ secrets.AMVERA_SSH_KEY_B64 }}
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/amvera-key"
+          trap 'rm -f "$key"' EXIT
+          umask 077
+          printf '%s' "$DEPLOY_KEY" | base64 --decode > "$key"
+          unset DEPLOY_KEY
+          ssh-keygen -y -f "$key" > /dev/null
+          export GIT_SSH_COMMAND="ssh -i $key -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$GITHUB_WORKSPACE/.github/amvera_known_hosts"
+          repo="$RUNNER_TEMP/amvera"
+          git clone --single-branch --branch master git@git.msk1.amvera.ru:divefoojewi/v-druzhbu.git "$repo"
+          unzip -oq output/druzhba-amvera.zip -d "$repo"
+          printf '\nENV APP_REVISION=%s\n' "$GITHUB_SHA" >> "$repo/Dockerfile"
+          cd "$repo"
+          git add -- Dockerfile amvera.yml package.json server.js telegram.js store.js public/game.js demo.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m "Deploy $GITHUB_SHA"
+          git push origin HEAD:master
+      - name: Verify live revision
+        run: |
+          url=https://v-druzhbu-divefoojewi.msk1.amvera.tech/health
+          for attempt in {1..24}; do
+            if curl -fsS --max-time 5 -D "$RUNNER_TEMP/headers" "$url" -o "$RUNNER_TEMP/health" &&
+               grep -qx ok "$RUNNER_TEMP/health" &&
+               grep -qi "^x-app-revision: $GITHUB_SHA" "$RUNNER_TEMP/headers"; then
+              echo "Amvera is serving $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Code pushed, but the new revision is not live. Check Amvera build and application logs."
+          exit 1

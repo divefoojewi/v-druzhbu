@@ -24,7 +24,10 @@ export const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   const fail = (code) => res.writeHead(code).end()
   try {
-    if (req.url === '/health') return res.end('ok')
+    if (req.url === '/health') {
+      if (process.env.APP_REVISION) res.setHeader('X-App-Revision', process.env.APP_REVISION)
+      return res.end('ok')
+    }
     if (bot && req.url.split('?')[0] === '/tg') {
       res.setHeader('Content-Type', 'text/html; charset=utf-8')
       return res.end(

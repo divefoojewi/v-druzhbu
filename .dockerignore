@@ -5,3 +5,7 @@
 !demo.html
 !Dockerfile
 !amvera.yml
+
+!store.js
+!public/
+!public/game.js

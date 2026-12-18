@@ -60,9 +60,32 @@ export function createBot(token, origin, store) {
             : 'Открой список друзей или пригласи друга. У каждой пары свой счёт.',
     )
   }
+  async function announce() {
+    const text = [
+      '🐾 Вышло обновление «В дружбу»!',
+      '',
+      'Теперь можно вести отдельный счёт с каждым другом и создать группу для всей компании.',
+      '',
+      '⚖️ Не согласен с минусом? Нажми «Оспорить» в личной истории и объясни почему.',
+      '',
+      '🏆 Загляни в «Мой кот». За 10 достижений можно получить аксессуары и новые окрасы. Старые записи тоже в зачёт!',
+    ].join('\n')
+    for (;;) {
+      const to = store.nextRecipient('v2-groups')
+      if (!to) return
+      try {
+        await notify(to, text)
+      } catch {
+        console.warn('Не удалось доставить объявление об обновлении')
+      }
+      await delay(100)
+    }
+  }
   async function run() {
     username = (await api('getMe', {})).username
     console.log('Бот @' + username + ' запущен')
+    if (process.env.REQUIRE_PAIR === '1')
+      announce().catch(() => console.warn('Рассылка об обновлении прервана'))
     let offset = 0
     while (true) {
       try {
@@ -83,6 +106,7 @@ export function createBot(token, origin, store) {
   }
   return {
     run,
+    announce,
     notify,
     invite: (code) => username && 'https://t.me/' + username + '?start=' + code,
   }
