@@ -1,32 +1,22 @@
 import { networkInterfaces } from 'node:os'
 import { createServer } from 'node:http'
-import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs'
-import { randomBytes } from 'node:crypto'
+import { readFileSync, existsSync } from 'node:fs'
+import { openStore } from './store.js'
 
 import { createBot, identify } from './telegram.js'
-const key = () => randomBytes(24).toString('hex')
 const token = process.env.BOT_TOKEN
 const file = process.env.DATA_FILE || (token ? 'telegram.json' : 'data.json')
-if (process.env.REQUIRE_PAIR === '1' && (!token || !process.env.APP_URL || !existsSync(file))) {
-  throw Error('Для запуска нужны BOT_TOKEN, APP_URL и файл пары на постоянном диске')
-}
-let db = existsSync(file) ? JSON.parse(readFileSync(file)) : { keys: [key(), key()], events: [] }
 if (
   process.env.REQUIRE_PAIR === '1' &&
-  (!db.players?.[0]?.id || !db.players?.[1]?.id || !Array.isArray(db.events))
+  (!token || !process.env.APP_URL || (!existsSync(file) && !existsSync(file + '.sqlite')))
 ) {
-  throw Error('Проверь данные пары')
+  throw Error('Для запуска нужны BOT_TOKEN, APP_URL и файл пары на постоянном диске')
 }
-function save(next) {
-  writeFileSync(file + '.tmp', JSON.stringify(next), { mode: 0o600 })
-  renameSync(file + '.tmp', file)
-  db = next
-}
-if (token) db.players ??= [null, null]
-if (!existsSync(file)) save(db)
-export const bot = token ? createBot(token, process.env.APP_URL, () => db, save) : null
+const store = openStore(file, !!token)
+export const bot = token ? createBot(token, process.env.APP_URL, store) : null
 const files = {
   '/': ['index.html', 'text/html'],
+  '/game.js': ['game.js', 'text/javascript'],
   '/app.js': ['app.js', 'text/javascript'],
   '/style.css': ['style.css', 'text/css'],
 }
@@ -49,52 +39,60 @@ export const server = createServer(async (req, res) => {
       res.setHeader('Content-Type', type + '; charset=utf-8')
       return res.end(readFileSync(new URL('./public/' + name, import.meta.url)))
     }
-    if (req.url != '/api') return fail(404)
+    const url = new URL(req.url, 'http://localhost')
+    if (url.pathname != '/api') return fail(404)
+    res.setHeader('Content-Type', 'application/json')
+    const send = (data) => res.end(JSON.stringify(data))
     const auth = req.headers.authorization
-    const user = bot && identify(auth, token)
-    const me = bot ? db.players.findIndex((p) => p && p.id === user) : db.keys.indexOf(auth)
-    let added
-    if (me < 0) return fail(401)
+    let body
     if (req.method === 'POST') {
-      let body = ''
+      let raw = ''
       req.setEncoding('utf8')
       for await (const part of req) {
-        body += part
-        if (body.length > 2048) return fail(413)
+        raw += part
+        if (raw.length > 2048) return fail(413)
       }
-      const { amount, reason, id } = JSON.parse(body)
+      body = JSON.parse(raw)
+      if (!body || typeof body.action !== 'string') return fail(400)
+    } else if (req.method !== 'GET') return fail(405)
+    if (!bot && body?.action === 'join') {
       if (
-        typeof id !== 'string' ||
-        !Number.isSafeInteger(amount) ||
-        !amount ||
-        typeof reason !== 'string' ||
-        reason.length > 120 ||
-        !/^\w{16,64}$/.test(id)
+        typeof body.code !== 'string' ||
+        typeof body.name !== 'string' ||
+        !body.name.trim() ||
+        body.name.length > 40
       )
         return fail(400)
-      if (!db.events.some((e) => e.id === id && e.by === me)) {
-        const event = { by: me, amount, reason: reason.trim(), time: Date.now(), id }
-        save({ ...db, events: [event, ...db.events] })
-        added = event
-      }
-    } else if (req.method !== 'GET') return fail(405)
-    const scores = [100n, 100n]
-    for (const e of db.events) scores[1 - e.by] += BigInt(e.amount)
-    res.setHeader('Content-Type', 'application/json')
-    if (bot && added && db.players[1 - me])
-      bot.notify(added, scores[1 - me]).catch(() => console.warn('Уведомление не доставлено'))
-    const waiting = !!bot && !db.players[1 - me]
-    const invite = me === 0 ? (bot ? (waiting ? bot.invite() : undefined) : db.keys[1]) : undefined
-    res.end(
-      JSON.stringify({
-        me,
-        scores: scores.map(String),
-        events: db.events,
-        invite,
-        waiting,
-        friend: db.players?.[1 - me]?.name,
-      }),
-    )
+      const { person, pair, room } = store.join(auth, body.name.trim(), body.code)
+      return pair || room ? send({ token: person.auth, pair, room }) : fail(409)
+    }
+    const identity = bot ? identify(auth, token) : auth
+    const person = identity && store.user(identity)
+    if (!person) return fail(401)
+    if (body?.action === 'invite') {
+      const code =
+        body.group === undefined
+          ? store.invite(person.id)
+          : Number.isSafeInteger(body.group) && store.roomInvite(person.id, body.group)
+      if (!code) return fail(404)
+      const invite = bot ? bot.invite(code) : code
+      return invite ? send({ invite }) : fail(503)
+    }
+    const id = Number(url.searchParams.get('pair'))
+    let result
+    try {
+      result = store.view(person.id, id, body)
+    } catch (error) {
+      if (error.code) throw error
+      return fail(400)
+    }
+    const { data, notification } = result
+    if (!result.extra && (id || body) && !data.selected) return fail(404)
+    if (bot && notification)
+      bot
+        .notify(notification.to, notification.text)
+        .catch(() => console.warn('Уведомление не доставлено'))
+    send(data)
   } catch (error) {
     fail(error instanceof SyntaxError ? 400 : 500)
   }
@@ -107,7 +105,7 @@ if (import.meta.main)
         console.error('Бот недоступен. Проверь BOT_TOKEN и подключение к Telegram.')
         process.exit(1)
       })
-    console.log('Твоя ссылка http://localhost:' + server.address().port + '/#' + db.keys[0])
+    console.log('Твоя ссылка http://localhost:' + server.address().port + '/#' + store.byId(1).auth)
     if (host === '0.0.0.0')
       for (const item of Object.values(networkInterfaces()).flat()) {
         if (!item.internal && item.family === 'IPv4')
@@ -117,7 +115,7 @@ if (import.meta.main)
               ':' +
               server.address().port +
               '/#' +
-              db.keys[0],
+              store.byId(1).auth,
           )
       }
   })

@@ -17,7 +17,7 @@ export function identify(auth, token) {
   return JSON.parse(fields.get('user'))?.id
 }
 
-export function createBot(token, origin, read, save) {
+export function createBot(token, origin, store) {
   const url = new URL('/tg', origin)
   if (url.protocol !== 'https:') throw Error('Для APP_URL нужен HTTPS')
   let username
@@ -33,34 +33,36 @@ export function createBot(token, origin, read, save) {
     if (!data.ok) throw Error(method + ' ' + response.status)
     return data.result
   }
-  const link = (role) => 'https://t.me/' + username + '?start=' + read().keys[role]
+  function notify(to, text) {
+    if (!/^\d+$/.test(to)) return Promise.resolve()
+    return api('sendMessage', { chat_id: Number(to), text, reply_markup: button })
+  }
   async function start(message) {
-    if (message?.chat.type !== 'private' || !message.text?.startsWith('/start')) return
-    const db = read()
-    const id = message.chat.id
-    let role = db.players.findIndex((p) => p?.id === id)
-    if (role < 0) {
-      role = db.keys.indexOf(message.text.split(' ')[1])
-      if (role < 0 || db.players[role] || (role === 1 && !db.players[0])) return
-      const players = [...db.players]
-      players[role] = { id, name: message.from.first_name }
-      save({ ...db, players })
-    }
-    await api('sendMessage', {
-      chat_id: id,
-      text: db.events.length
-        ? 'Твой счёт и история на месте. Открывай приложение 👇'
-        : 'Каждому по 100%. Дальше всё зависит от вас.',
-      reply_markup: button,
-    })
+    if (message?.chat.type !== 'private' || !/^\/start(?: |$)/.test(message.text)) return
+    const code = message.text.split(' ')[1]
+    const { person, owner, created, room } = store.join(
+      String(message.chat.id),
+      message.from.first_name,
+      code,
+    )
+    if (created)
+      notify(owner.auth, person.name + ' теперь в списке друзей 🐾').catch(() =>
+        console.warn('Уведомление не доставлено'),
+      )
+    await notify(
+      person.auth,
+      room
+        ? 'Ты в группе «' + room + '». Открой вкладку «Группы».'
+        : owner
+          ? owner.name + ' в списке друзей 🐾'
+          : code
+            ? 'Приглашение недействительно. Попроси новую ссылку.'
+            : 'Открой список друзей или пригласи друга. У каждой пары свой счёт.',
+    )
   }
   async function run() {
     username = (await api('getMe', {})).username
-    console.log(
-      read().players[0]
-        ? 'Бот @' + username + ' запущен'
-        : 'Личная ссылка для первого входа ' + link(0),
-    )
+    console.log('Бот @' + username + ' запущен')
     let offset = 0
     while (true) {
       try {
@@ -79,15 +81,9 @@ export function createBot(token, origin, read, save) {
       }
     }
   }
-  function notify(event, score) {
-    const { players } = read()
-    const text = [
-      event.amount > 0 ? '🤝 Плюс в дружбу!' : '📉 Минус в дружбу!',
-      players[event.by].name + '  ' + (event.amount > 0 ? '+' : '') + event.amount + '%',
-      event.reason || 'Ты прекрасно знаешь почему',
-      'Твой счёт теперь ' + score + '%',
-    ].join('\n')
-    return api('sendMessage', { chat_id: players[1 - event.by].id, text, reply_markup: button })
+  return {
+    run,
+    notify,
+    invite: (code) => username && 'https://t.me/' + username + '?start=' + code,
   }
-  return { run, notify, invite: () => (username ? link(1) : undefined) }
 }

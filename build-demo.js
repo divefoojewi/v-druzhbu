@@ -9,6 +9,10 @@ writeFileSync(
     )
     .replace(
       '<script type="module" src="app.js"></script>',
-      () => '<script type="module">' + read('app.js') + '</script>',
+      () =>
+        '<script type="module">' +
+        read('game.js') +
+        read('app.js').replace(/^import .*\n/, '') +
+        '</script>',
     ),
 )

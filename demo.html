@@ -181,26 +181,396 @@ input {
 p:empty {
   display: none;
 }
+[hidden] {
+  display: none !important;
+}
+#home {
+  margin-top: 32px;
+}
+#friends {
+  border: 3px solid;
+  border-radius: 24px;
+  box-shadow: 0 5px;
+  background: var(--paper);
+  padding: 0 16px;
+}
+#friends button {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 18px 0;
+  background: none;
+}
+#friends button + button {
+  border-top: 2px dashed #ded9e3;
+}
+#friends svg {
+  width: 52px;
+  max-width: 100%;
+  margin: 0;
+}
+#friends strong {
+  font-size: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#friends small {
+  font-weight: 400;
+}
+#friends b {
+  font-size: 21px;
+  text-align: right;
+  max-width: 112px;
+  overflow-wrap: anywhere;
+}
+#friends em {
+  display: block;
+  font: bold 13px Arial;
+  color: #9e302c;
+  margin-top: 6px;
+}
+#friends p {
+  text-align: center;
+  line-height: 1.5;
+}
+#add,
+#share {
+  width: 100%;
+  background: var(--green);
+  margin-top: 22px;
+}
+#who,
+#title,
+#label,
+.dispute {
+  overflow-wrap: anywhere;
+}
+
+.normal {
+  display: var(--normal, inline);
+}
+.sad {
+  display: var(--sad, none);
+}
+.angry {
+  display: var(--angry, none);
+}
+.happy {
+  display: var(--happy, none);
+}
+.crown {
+  display: var(--crown, none);
+}
+#cats:is(.sad, .angry, .happy) {
+  display: block;
+  --normal: none;
+}
+#cats.sad {
+  --sad: inline;
+}
+#cats.angry {
+  --angry: inline;
+}
+#cats.happy {
+  --happy: inline;
+}
+#cats.royal {
+  --crown: inline;
+}
+.heart,
+#cats.love .spark {
+  display: none;
+}
+#cats.love .heart {
+  display: inline;
+}
+#friends svg {
+  border-radius: 50%;
+}
+.dispute {
+  overflow-wrap: anywhere;
+}
+#cats :is(.sad, .angry, .happy, .crown, .heart),
+#cats:is(.sad, .angry, .happy) .normal,
+#cats.love .spark {
+  display: none;
+}
+#cats.sad .sad,
+#cats.angry .angry,
+#cats.happy .happy,
+#cats.royal .crown,
+#cats.love .heart {
+  display: inline;
+}
+.dispute {
+  margin: -5px 0 14px;
+  font-size: 15px;
+}
+.dispute button {
+  padding: 8px 12px;
+  border-width: 2px;
+  box-shadow: 0 2px;
+  margin: 6px 6px 4px 0;
+  font-size: 14px;
+}
+.dispute button:first-of-type {
+  background: #ffe37d;
+}
+.row .cancelled {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+#modal h2 {
+  padding-right: 20px;
+}
+@media (max-width: 370px) {
+  #friends button {
+    grid-template-columns: 40px 1fr auto;
+    gap: 8px;
+  }
+  #friends strong,
+  #friends b {
+    font-size: 17px;
+  }
+  header button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+}
+nav {
+  display: flex;
+  margin: 25px 0 22px;
+  gap: 4px;
+  padding: 4px;
+  border: 2px solid;
+  border-radius: 20px;
+  background: #b2a1f2;
+}
+nav button {
+  flex: 1;
+  background: none;
+  font-size: 15px;
+  border: 0;
+  box-shadow: none;
+  padding: 10px 0;
+  border-radius: 14px;
+}
+nav button[aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: 0 2px var(--ink);
+}
+#groups,
+#closet {
+  overflow-wrap: anywhere;
+}
+.sheet,
+.entry,
+.groupCard {
+  background: var(--paper);
+  border: 3px solid;
+  border-radius: 23px;
+  box-shadow: 0 4px var(--ink);
+  overflow: hidden;
+}
+.sheet button,
+.entry,
+.groupCard {
+  display: grid;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 9px;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  padding: 13px 12px;
+}
+.sheet button {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.sheet button + button {
+  border-top: 1px dashed #c5bccd;
+}
+.sheet button[aria-pressed='true'] {
+  background: #fff0aa;
+}
+.sheet button:disabled {
+  cursor: default;
+  transform: none;
+}
+.sheet svg,
+.entry svg,
+.groupCard svg {
+  width: 52px;
+  max-width: none;
+  margin: 0;
+}
+.sheet small {
+  font-weight: 400;
+  font-size: 13px;
+}
+.reward small:last-child {
+  font-weight: 700;
+  color: #68429c;
+}
+.reward b {
+  font-size: 13px;
+  padding: 8px;
+  background: var(--green);
+  border-radius: 11px;
+}
+.reward:disabled b {
+  background: #eee9f5;
+}
+.reward:disabled svg {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+#preview {
+  width: 142px;
+  margin: 0 auto 18px;
+  border-bottom: 3px solid;
+}
+.groupCard {
+  grid-template-columns: auto 1fr auto;
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+.groupCard div {
+  display: flex;
+}
+.groupCard svg + svg {
+  margin-left: -23px;
+}
+.groupCard b {
+  font-size: 32px;
+}
+.wide,
+.inviteGroup {
+  width: 100%;
+  margin: 16px 0;
+  background: var(--green);
+}
+.inviteGroup {
+  font-size: 15px;
+  padding: 9px;
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed;
+}
+.sheet .participant {
+  grid-template-columns: 40px 1fr auto;
+  padding: 6px 12px;
+}
+.participant svg {
+  width: 40px;
+}
+.participant b,
+.entry b {
+  max-width: 95px;
+  overflow-wrap: anywhere;
+}
+.positive {
+  background: var(--green);
+}
+.negative {
+  background: var(--red);
+}
+.entry {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  margin: 14px 0;
+  font-size: 15px;
+}
+.entry svg {
+  width: 38px;
+}
+.entry b {
+  padding: 5px 7px;
+  border-radius: 8px;
+}
+.entry strong {
+  display: block;
+  color: #423857;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.entry small {
+  font-size: 12px;
+}
+#guest {
+  width: 100%;
+  margin: 12px 0 22px;
+  padding: 12px;
+  font: inherit;
+  border: 2px solid;
+  border-radius: 14px;
+}
+#unlocked {
+  position: fixed;
+  inset: auto 12px 20px;
+  max-width: 430px;
+  margin: auto;
+  background: #ffe37d;
+  border: 3px solid;
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  font-weight: 700;
+  box-shadow: 0 4px;
+  z-index: 5;
+  pointer-events: none;
+}
 </style>
 <main>
-<header><b>В дружбу<span>✦</span></b><button id="peer" hidden>Позвать друга</button></header>
+<header><b>В дружбу<span>✦</span></b><button id="peer" hidden>← Все друзья</button></header>
+<nav hidden><button data-tab="home">Друзья</button><button data-tab="groups">Группы</button><button data-tab="closet">Мой кот</button></nav>
 <p id="error" role="alert"></p>
+<div id="unlocked" role="status" hidden></div>
+<div id="groups" hidden></div>
+<div id="closet" hidden></div>
+<div id="home" hidden>
+<h2>Мои друзья</h2>
+<div id="friends"></div>
+<button id="add">＋ Добавить друга</button>
+</div>
+<div id="detail" hidden>
 <section>
-<svg viewBox="0 0 320 145" width="310" aria-hidden="true">
+<svg id="cats" viewBox="0 0 320 145" width="310" aria-hidden="true">
 <defs>
 <g id="cat" stroke="#20192c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
 <path d="M37 145Q15 123 31 84L29 37Q29 27 38 32L69 51Q84 47 99 51L122 32Q131 27 131 38L129 81Q144 117 126 145"/>
-<path d="M63 81l9 4-9 5M104 80l-8 5 8 4M78 94q4 7 8 0 4 7 8 0" fill="none"/>
+<path class="normal" d="M63 81l9 4-9 5M104 80l-8 5 8 4M78 94q4 7 8 0 4 7 8 0" fill="none"/>
 <path d="M104 133Q124 117 139 71C146 52 164 62 159 82Q154 117 141 145"/>
 <path d="M50 99l5-5m3 7 5-5" stroke="#ff827a"/>
+<path class="sad" d="M61 88l10 -4m28 0 10 4M79 100q6 -8 12 0" fill="none"/>
+<path class="angry" d="M59 79l14 9m26 0 14 -9M77 101l5 -6 5 5 6 -5" fill="none"/>
+<path class="happy" d="M58 88q7 -12 14 0m26 0q7 -12 14 0M75 95q10 20 20 0Z" fill="#ff827a"/>
+</g>
+<g id="bow"><path fill="#ff646b" d="M81 122Q46 93 51 130Q52 146 81 129Q110 147 111 126Q114 96 81 122Z"/><circle cx="81" cy="125" r="7" fill="#ffbc83"/></g>
+<g id="scarf" fill="#679bff"><path d="M40 107Q78 119 121 106L120 124Q77 138 40 122Z"/><path d="M85 114L105 111 114 144H92Z"/></g>
+<g id="heart"><path d="M44 110L82 126 116 110" fill="none"/><path fill="#ff6ca5" d="M81 143C45 120 74 111 81 125C94 108 114 125 81 143Z"/></g>
+<g id="sprout"><path d="M83 47V23"/><path fill="#96ed68" d="M83 33Q50 34 52 9Q79 7 83 33Q88 5 113 8Q116 32 83 33Z"/></g>
+<g id="cap"><path fill="#7465f4" d="M47 54Q46 10 82 10Q116 10 118 54Z"/><path fill="#92bbff" d="M66 51Q144 34 132 56Q116 64 66 51Z"/><circle cx="79" cy="31" r="8" fill="#fffdf8"/></g>
+<g id="shades" fill="#302842"><path d="M43 76H81Q80 99 62 96Q48 96 43 76ZM89 76H127Q121 99 104 96Q91 95 89 76ZM81 81H89"/><path stroke="white" d="M61 81L56 87M106 81L101 87"/></g>
+<g id="stars" fill="#ffe37d"><path id="star" d="M62 64L69 76 83 78 73 88 75 101 62 95 49 101 51 88 41 78 55 76Z"/><use href="#star" x="46"/></g>
+<g id="crown"><path d="M64 54L55 18 76 32 86 5 98 32 118 18 108 54Z" fill="#ffe37d"/>
 </g></defs>
-<use href="#cat" fill="#fffdf8"/>
-<use href="#cat" transform="translate(320 0) scale(-1 1)" fill="#ffb452"/>
-<path d="M160 40V18M144 45l-10-12M176 45l10-12" stroke="#20192c" stroke-width="5" stroke-linecap="round"/>
+<g id="leftCat"></g>
+<g id="rightCat" transform="translate(320 0) scale(-1 1)"></g>
+<path class="spark" d="M160 40V18M144 45l-10-12M176 45l10-12" stroke="#20192c" stroke-width="5" stroke-linecap="round"/>
 <path d="M12 5q0 17 12 17Q12 22 12 39Q12 22 0 22Q12 22 12 5M302 59q0 16 13 16-13 0-13 16 0-16-13-16 13 0 13-16" fill="#fff"/>
+<path class="heart" d="M160 57C96 17 145 -4 160 19C175 -4 224 17 160 57Z" fill="#ff827a" stroke="#20192c" stroke-width="4"/>
 </svg>
 <article>
-<strong>Друг у тебя</strong>
+<strong id="who">Друг у тебя</strong>
 <div id="score">100%</div>
 <b id="rank">Свой в доску</b>
 <footer>Ты у друга <b id="mine">100%</b></footer>
@@ -212,68 +582,357 @@ p:empty {
 </div>
 <h2>За что?</h2>
 <div id="history"></div>
+</div>
 </main>
 <dialog id="modal">
 <button type="button" id="close" aria-label="Закрыть">×</button><form>
 <h2 id="title"></h2>
-<label>Сколько процентов?<input id="amount" type="number" inputmode="numeric" min="1" max="9007199254740991" required></label>
-<label>За что? <small>Можно пропустить</small><input id="reason" maxlength="120" placeholder="Например, скинул годный мем"></label>
+<select id="guest" hidden aria-label="Друг"></select><label id="number">Сколько процентов?<input id="amount" type="number" inputmode="numeric" min="1" max="9007199254740991" required></label>
+<label><span id="label">За что?</span> <small id="optional">Можно пропустить</small><input id="reason" maxlength="120" placeholder="Например, скинул годный мем"></label>
 <button id="send">Записать</button>
 <p id="warning" role="alert"></p>
 </form>
-<div id="link" hidden><h2>Ссылка для друга</h2>Отправь её только другу. По ней можно менять твой счёт.<input id="url" aria-label="Ссылка для друга" readonly><button id="copy">Скопировать</button></div>
+<div id="link" hidden><h2>Ссылка для друга</h2>Ссылка для одного друга. Действует сутки.<input id="url" aria-label="Ссылка для друга" readonly><button id="copy">Скопировать</button></div>
+<button id="share" hidden>Отправить в Telegram</button>
 </dialog>
-<script type="module">const $ = (id) => document.getElementById(id)
+<script type="module">export function scores(events) {
+  const values = [100n, 100n]
+  for (const e of events) if (e.status !== 'forgiven') values[1 - e.by] += BigInt(e.amount)
+  return values.map(String)
+}
+
+// A returned message means the history changed and the other player should be notified.
+export function change(events, me, { action, id, reason, amount }) {
+  const validReason = typeof reason === 'string' && reason.length <= 120
+  if (typeof id !== 'string' || !/^\w{16,64}$/.test(id)) throw Error('Некорректная запись')
+  if (action === 'score') {
+    if (!Number.isSafeInteger(amount) || !amount || !validReason)
+      throw Error('Проверь сумму и причину')
+    if (events.some((e) => e.id === id && e.by === me)) return
+    events.unshift({ by: me, amount, reason: reason.trim(), time: Date.now(), id })
+    return (
+      (amount > 0 ? '+' : '') + amount + '% · ' + (reason.trim() || 'Ты прекрасно знаешь почему')
+    )
+  }
+  const appeal = action === 'appeal'
+  const event = events.find((e) => e.id === id && e.by === (appeal ? 1 - me : me) && e.amount < 0)
+  if (!event) throw Error('Минус не найден')
+  if (appeal) {
+    if (!validReason || !reason.trim()) throw Error('Объясни, почему ты против')
+    if (event.status) return
+    event.status = 'open'
+    event.appeal = reason.trim()
+    return 'Протест против ' + event.amount + '% · ' + event.appeal
+  }
+  if (!['forgiven', 'kept'].includes(action) || event.status !== 'open')
+    throw Error('Нет открытого спора')
+  event.status = action
+  return 'Минус ' + event.amount + '% ' + (action === 'forgiven' ? 'отменён' : 'остаётся в силе')
+}
+
+// Item, slot, achievement, goal, reward, target
+export const rewards = [
+  ['bow', 'neck', 'Первый кореш', 'Добавь друга', 'Красный бант', 1],
+  ['sprout', 'head', 'Начало положено', 'Поставь плюс', 'Росток', 1],
+  ['shades', 'eyes', 'Есть вопросики', 'Поставь минус', 'Тёмные очки', 1],
+  ['scarf', 'neck', 'В своей стае', 'Вступи в группу или создай её', 'Шарф', 1],
+  ['cap', 'head', 'Командный игрок', 'Измени счёт в группе 5 раз', 'Кепка', 5],
+  ['stars', 'eyes', 'Любимчик', 'Получи 10 плюсов', 'Звёзды', 10],
+  ['crown', 'head', 'Спонсор дружбы', 'Начисли суммарно 500%', 'Корона', 500],
+  ['gold', 'fur', 'Душа компании', 'Добавь 5 друзей', 'Золотистая шёрстка', 5],
+  ['heart', 'neck', 'Амнистия', 'Помилуй друга', 'Кулон', 1],
+  ['mint', 'fur', 'Адвокат', 'Оспорь минус', 'Мятная шёрстка', 1],
+]
+export function groupName(name) {
+  if (typeof name !== 'string' || !name.trim() || name.length > 40) throw Error('Проверь название')
+  return name.trim()
+}
+export function social(uid, rooms, profile, lookup, personal, body) {
+  const group = rooms.find((g) => g.id === body?.group)
+  const target = body?.target
+  const action = body?.action
+  let message
+  if (action === 'groupScore') {
+    if (!group || !group.members.includes(target) || target === uid) throw Error('Выбери участника')
+    const entry = []
+    message = change(entry, uid, { ...body, action: 'score' })
+    if (group.events.some((e) => e.id === body.id && e.by === uid)) message = null
+    else group.events.unshift({ ...entry[0], target })
+  }
+  const sent = [],
+    received = []
+  for (const { events, me } of personal)
+    for (const e of events) (e.by === me ? sent : received).push(e)
+  let count = 0
+  const groups = rooms.map(({ id, name, members, events }) => {
+    const totals = new Map(members.map((m) => [m, 100n]))
+    for (const e of events) {
+      totals.set(e.target, totals.get(e.target) + BigInt(e.amount))
+      if (e.by === uid) {
+        sent.push(e)
+        count++
+      }
+      if (e.target === uid) received.push(e)
+    }
+    return {
+      id,
+      name,
+      events,
+      members: members.map((m) => ({
+        id: m,
+        ...lookup(m),
+        score: String(totals.get(m)),
+      })),
+    }
+  })
+  const plus = sent.filter((e) => e.amount > 0)
+  const progress = [
+    personal.length,
+    plus.length,
+    sent.length - plus.length,
+    rooms.length,
+    count,
+    received.filter((e) => e.amount > 0).length,
+    plus.reduce((sum, e) => sum + e.amount, 0),
+    personal.length,
+    sent.filter((e) => e.status === 'forgiven').length,
+    received.filter((e) => e.appeal).length,
+  ]
+  if (action === 'equip') {
+    const i = rewards.findIndex((r) => r[0] === body.item)
+    if (i < 0 || progress[i] < rewards[i][5]) throw Error('Награда пока закрыта')
+    const [item, slot] = rewards[i]
+    profile.gear[slot] = profile.gear[slot] === item ? '' : item
+  }
+  return { groups, progress, gear: profile.gear, uid, message }
+}
+const $ = (id) => document.getElementById(id)
 const form = document.querySelector('form')
 const telegram = location.pathname === '/tg'
 const tg = window.Telegram?.WebApp
-const token = telegram ? 'tma ' + (tg?.initData || '') : location.hash.slice(1)
-tg?.ready()
-let state = { me: 0, events: [], scores: ['100', '100'] }
-let sign,
-  id,
-  pending,
-  busy = false
-const offline = telegram
-  ? 'Нет связи. Отправь боту /start и открой новую кнопку.'
-  : 'Нет связи с сервером.'
-if (!token) {
+const hash = location.hash.slice(1)
+const joining = !telegram && hash.startsWith('join-')
+let token = telegram ? 'tma ' + (tg?.initData || '') : hash
+if (joining) {
+  token = ''
   try {
-    state = JSON.parse(localStorage.friendDemo) || state
+    token = localStorage.friendKey || ''
   } catch {}
 }
-function render(data) {
-  state = data
-  if (pending && data.events.some((e) => e.by === data.me && e.id === pending.id)) {
-    pending = null
-    if ($('modal').open && !form.hidden) $('modal').close()
+const demo = !telegram && !hash
+tg?.ready()
+if (!telegram) window.onhashchange = () => location.reload()
+const cats = $('cats')
+$('home').insertBefore(cats, $('friends'))
+let active = 0,
+  busy = false,
+  polling = false,
+  revision = 0,
+  submit,
+  state
+let tab = 'home',
+  roomId = 0,
+  chosen,
+  latest
+let sample
+if (demo) {
+  try {
+    sample = JSON.parse(localStorage.friendDemoV2)
+  } catch {}
+  if (!sample) {
+    let old
+    try {
+      old = JSON.parse(localStorage.friendDemo)
+    } catch {}
+    const example = (by, amount, reason) => ({
+      by,
+      amount,
+      reason,
+      time: Date.now(),
+      id: randomId(),
+    })
+    sample = {
+      names: ['Лёша', 'Саша', 'Дима', 'Андрей'],
+      user: 0,
+      pairs: [
+        {
+          members: [0, 1],
+          events: old?.events ?? [
+            example(0, 45, 'Привёз шаурму'),
+            example(1, 20, 'Выручил с переездом'),
+          ],
+        },
+        {
+          members: [0, 2],
+          events: [example(0, -13, 'Проспал встречу'), example(1, -5, 'Не ответил на мем')],
+        },
+        { members: [1, 3], events: [] },
+      ],
+    }
   }
-  const { me, scores, events, invite } = data
+}
+function randomId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+    n.toString(16).padStart(2, '0'),
+  ).join('')
+}
+function sampleView(body) {
+  const uid = sample.user
+  sample.profiles ??= {}
+  sample.rooms ??= [
+    {
+      id: 1,
+      name: 'На районе',
+      members: [0, 1, 2],
+      events: [
+        {
+          by: 1,
+          target: 2,
+          amount: -7,
+          reason: 'Съел последнюю пиццу',
+          time: Date.now(),
+          id: randomId(),
+        },
+        { by: 2, target: 0, amount: 15, reason: 'Привёз шаурму', time: Date.now(), id: randomId() },
+      ],
+    },
+  ]
+  const profile = (m) => (sample.profiles[m] ??= { gear: {} })
+  const personal = []
+  if (body?.action === 'createGroup')
+    sample.rooms.unshift({
+      id: sample.rooms.length + 1,
+      name: groupName(body.name),
+      members: [uid],
+      events: [],
+    })
+  const rooms = sample.rooms.filter((g) => g.members.includes(uid))
+  if (body?.action === 'guest') {
+    const room = rooms.find((g) => g.id === body.group)
+    if (!room.members.includes(body.target)) room.members.push(body.target)
+  }
+  const friends = []
+  let selected
+  sample.pairs.forEach(({ members, events }, index) => {
+    const me = members.indexOf(sample.user)
+    if (me < 0) return
+    const id = index + 1
+    if (id === active && body) change(events, me, body)
+    personal.push({ events, me })
+    const item = {
+      gear: profile(members[1 - me]).gear,
+      id,
+      me,
+      friend: sample.names[members[1 - me]],
+      scores: scores(events),
+      pending: events.some((e) => e.by === me && e.status === 'open'),
+    }
+    friends.push(item)
+    if (id === active) selected = { ...item, events }
+  })
+  const features = social(
+    uid,
+    rooms,
+    profile(uid),
+    (m) => ({ name: sample.names[m], gear: profile(m).gear }),
+    personal,
+    body,
+  )
+  try {
+    localStorage.friendDemoV2 = JSON.stringify(sample)
+  } catch {}
+  return { ...features, friends, selected, name: sample.names[sample.user] }
+}
+async function request(body) {
+  if (demo) return sampleView(body)
+  const response = await fetch('/api?pair=' + active, {
+    method: body ? 'POST' : 'GET',
+    headers: { Authorization: token },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12000),
+  }).catch(() => {
+    throw Error('Нет связи с сервером.')
+  })
+  if (response.status === 401)
+    throw Error(telegram ? 'Открой приложение через /start в боте.' : 'Проверь личную ссылку.')
+  if (response.status === 409) throw Error('Ссылка использована, истекла или принадлежит тебе.')
+  if (!response.ok) throw Error('Не удалось выполнить действие. Проверь данные и попробуй снова.')
+  return response.json()
+}
+function element(tag, text) {
+  const node = document.createElement(tag)
+  node.textContent = text
+  return node
+}
+function mood(score) {
+  if (score < 0) return ['Враг народа', 'angry']
+  if (score < 50) return ['На испытательном сроке', 'sad']
+  if (score < 100) return ['Есть вопросики', 'sad']
+  if (score < 150) return ['Свой в доску', '']
+  if (score < 200) return ['Братаны', 'happy']
+  if (score < 300) return ['Легендарная дружба', 'happy royal']
+  return ['Роднее родни', 'happy love']
+}
+function render(data) {
+  if (latest?.uid === data.uid) {
+    const earned = rewards.filter((r, i) => latest.progress[i] < r[5] && data.progress[i] >= r[5])
+    if (earned.length) {
+      const toast = $('unlocked')
+      toast.textContent = 'Новая награда · ' + earned.map((r) => r[4]).join(', ') + ' — Мой кот'
+      toast.hidden = false
+      clearTimeout(toast.timer)
+      toast.timer = setTimeout(() => (toast.hidden = true), 4200)
+    }
+  }
+  latest = data
+  const pair = data.selected
+  const nav = document.querySelector('nav')
+  nav.hidden = !!pair || !!roomId
+  for (const b of nav.children) b.setAttribute('aria-pressed', String(tab === b.dataset.tab))
+  $('closet').hidden = tab !== 'closet'
+  $('groups').hidden = tab !== 'groups'
+  $('peer').hidden = !pair && !roomId && !demo
+  $('peer').textContent = roomId ? '← Группы' : pair ? '← Все друзья' : 'Демо · ' + data.name + ' ⇄'
+  $('home').hidden = !!pair || tab !== 'home'
+  $('detail').hidden = !pair
+  dress($('leftCat'), data.gear)
+  dress($('rightCat'), pair?.gear || {}, '#ffb452')
+  cats.setAttribute('class', '')
+  if (tab === 'groups') return showGroups(data)
+  if (tab === 'closet') return showCloset(data)
+  if (!pair) {
+    cats.setAttribute('class', '')
+    $('home').insertBefore(cats, $('friends'))
+    $('friends').replaceChildren()
+    if (!data.friends.length)
+      $('friends').append(
+        element('p', 'Позови первого друга. У каждого из вас будет по 100% дружбы.'),
+      )
+    for (const { id, friend, me, scores, pending, gear } of data.friends) {
+      const row = element('button', '')
+      row.onclick = () => navigate(id)
+      const icon = avatar(gear)
+      const name = element('strong', friend)
+      name.append(element('small', 'Ты у друга ' + scores[me] + '%'))
+      if (pending) name.append(element('em', 'Решить спор'))
+      const value = element('b', scores[1 - me] + '%')
+      value.append(element('small', 'У тебя'))
+      row.append(icon, name, value)
+      $('friends').append(row)
+    }
+    return
+  }
+  document.querySelector('section').prepend(cats)
+  const { me, scores, events, friend } = pair
   const score = scores[1 - me]
+  const [rank, style] = mood(score)
+  cats.setAttribute('class', style)
+  $('who').textContent = friend + ' у тебя'
   $('score').textContent = score + '%'
   $('score').style.fontSize =
     score.length > 3 ? Math.max(19, Math.floor(310 / score.length)) + 'px' : ''
   $('mine').textContent = scores[me] + '%'
-  $('rank').textContent =
-    score < 0
-      ? 'Враг народа'
-      : score == 0
-        ? 'А мы знакомы?'
-        : score < 50
-          ? 'Есть вопросики'
-          : score < 90
-            ? 'Нормальный тип'
-            : score <= 100
-              ? 'Свой в доску'
-              : 'Брат по крови'
-  $('peer').hidden = !!token && !invite
-  if (!token) $('peer').textContent = 'Демо · Игрок ' + (me + 1) + ' ⇄'
-  if (telegram) {
-    document.querySelector('article strong').textContent = (data.friend || 'Друг') + ' у тебя'
-    $('error').textContent = data.waiting
-      ? 'Можно записывать проценты. Друг увидит их, когда присоединится.'
-      : ''
-  }
+  $('rank').textContent = rank
   $('history').replaceChildren()
   if (!events.length) $('history').textContent = 'Пока никто не накосячил. Подозрительно.'
   for (const event of events) {
@@ -296,124 +955,155 @@ function render(data) {
     amount.textContent = (event.amount > 0 ? '+' : '') + event.amount + '%'
     amount.style.background = event.amount > 0 ? 'var(--green)' : 'var(--red)'
     row.append(text, amount)
+    if (event.status === 'forgiven') amount.className = 'cancelled'
     $('history').append(row)
-  }
-}
-async function refresh(change) {
-  if (!token) {
-    if (change) {
-      const other = 1 - state.me
-      state.scores[other] = String(BigInt(state.scores[other]) + BigInt(change.amount))
-      state.events.unshift({ ...change, by: state.me, time: Date.now() })
+    if (event.amount >= 0) continue
+    const dispute = element('div', event.appeal ? 'Протест · ' + event.appeal : '')
+    dispute.className = 'dispute'
+    const button = (label, fn) => {
+      const b = element('button', label)
+      b.onclick = fn
+      dispute.append(b)
     }
-    try {
-      localStorage.friendDemo = JSON.stringify(state)
-    } catch {}
-    render(state)
-    return
+    const id = event.id
+    if (!event.status && event.by !== me)
+      button('Оспорить', () =>
+        dialog('Оспорить ' + event.amount + '%', 'Почему ты против?', 'Отправить', (reason) =>
+          refresh({ action: 'appeal', reason, id }),
+        ),
+      )
+    else if (event.status === 'open' && event.by === me) {
+      dispute.append(element('br', ''))
+      button('Помиловать', () => run(() => refresh({ action: 'forgiven', id })))
+      button('Оставить в силе', () => run(() => refresh({ action: 'kept', id })))
+    } else if (event.status)
+      dispute.append(
+        element(
+          'small',
+          { open: 'Ждём решения', kept: 'Минус в силе', forgiven: 'Минус отменён' }[event.status],
+        ),
+      )
+    if (dispute.textContent) $('history').append(dispute)
   }
-  const response = await fetch('/api', {
-    method: change ? 'POST' : 'GET',
-    headers: { Authorization: token },
-    body: JSON.stringify(change),
-    signal: AbortSignal.timeout(12000),
-  }).catch(() => {
-    throw Error(offline)
-  })
-  if (response.status >= 500) throw Error(offline)
-  if (response.status === 401 && telegram)
-    throw Error('Открой приложение заново через /start в боте.')
-  if (!response.ok)
-    throw Error(
-      response.status === 401 ? 'Ссылка не подходит. Проверь адрес.' : 'Не удалось обновить счёт.',
-    )
-  const data = await response.json()
+}
+async function refresh(body) {
+  const current = ++revision
+  const data = await request(body)
+  if (current !== revision) return
   $('error').textContent = ''
-  if (data.events.length >= state.events.length && !(data.waiting && state.waiting === false))
+  const snapshot = JSON.stringify(data)
+  if (snapshot !== state) {
+    state = snapshot
     render(data)
-}
-let polling = false
-function poll() {
-  if (busy || polling) return
-  polling = true
-  refresh()
-    .catch(
-      (e) =>
-        ($('error').textContent =
-          e.message === 'Failed to fetch' ? 'Нет связи с сервером' : e.message),
-    )
-    .finally(() => {
-      polling = false
-    })
-}
-function openForm(direction) {
-  if (busy) return
-  if (pending) {
-    form.hidden = false
-    $('link').hidden = true
-    $('modal').showModal()
-    return
   }
-  sign = direction
-  id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
-    n.toString(16).padStart(2, '0'),
-  ).join('')
-  form.reset()
-  $('amount').disabled = $('reason').disabled = false
-  $('send').textContent = 'Записать'
-  form.hidden = false
-  $('warning').textContent = ''
-  $('link').hidden = true
-  $('title').textContent = sign > 0 ? 'Плюс в дружбу' : 'Минус в дружбу'
-  $('modal').showModal()
-  $('amount').focus()
 }
-$('plus').onclick = () => openForm(1)
-$('minus').onclick = () => openForm(-1)
-$('close').onclick = () => $('modal').close()
-form.onsubmit = async (e) => {
-  e.preventDefault()
+async function run(fn) {
   if (busy) return
-  const change = pending ?? {
-    id,
-    amount: sign * Number($('amount').value),
-    reason: $('reason').value,
-  }
-  pending = change
-  busy = $('send').disabled = true
-  $('amount').disabled = $('reason').disabled = true
-  $('send').textContent = 'Записываю…'
-  $('warning').textContent = ''
+  busy = true
+  $('send').disabled = true
   try {
-    await refresh(change)
-    pending = null
-    $('modal').close()
+    await fn()
   } catch (error) {
-    $('send').textContent = 'Проверяю историю…'
+    $($('modal').open ? 'warning' : 'error').textContent = error.message
+  } finally {
+    busy = false
+    $('send').disabled = false
+  }
+}
+function navigate(id) {
+  if (busy) return
+  const prev = active
+  run(async () => {
+    active = id
     try {
       await refresh()
-    } catch {}
-    if (pending) {
-      $('warning').textContent = error.message + ' Проверь историю перед новой записью.'
+      window.scrollTo(0, 0)
+    } catch (e) {
+      active = prev
+      throw e
     }
-  } finally {
-    busy = $('send').disabled = false
-    $('send').textContent = pending ? 'Повторить ту же запись' : 'Записать'
+  })
+}
+function dialog(title, label, send, callback, score = false) {
+  if (busy) return
+  form.reset()
+  $('guest').hidden = true
+  $('reason').parentElement.hidden = false
+  form.hidden = false
+  $('link').hidden = $('share').hidden = true
+  $('title').textContent = title
+  $('number').hidden = $('amount').disabled = $('optional').hidden = !score
+  $('reason').required = !score
+  $('reason').placeholder = score ? 'Например, скинул годный мем' : ''
+  $('reason').maxLength = ['Название', 'Имя'].includes(label) ? 40 : 120
+  $('label').textContent = label
+  $('warning').textContent = ''
+  $('send').textContent = send
+  submit = callback
+  $('modal').showModal()
+  $(score ? 'amount' : 'reason').focus()
+}
+form.onsubmit = (e) => {
+  e.preventDefault()
+  run(async () => {
+    const reason = $('reason').value.trim()
+    if ($('reason').required && !reason) throw Error('Заполни поле')
+    await submit(reason)
+    $('modal').close()
+  })
+}
+$('modal').oncancel = (e) => {
+  if (busy || joining) e.preventDefault()
+}
+$('close').onclick = () => {
+  if (!busy) $('modal').close()
+}
+for (const sign of [-1, 1]) {
+  const b = $(sign === 1 ? 'plus' : 'minus')
+  b.disabled = false
+  b.onclick = () => {
+    const id = randomId()
+    dialog(
+      sign === 1 ? 'Плюс в дружбу' : 'Минус в дружбу',
+      'За что?',
+      'Записать',
+      (reason) =>
+        refresh({ action: 'score', id, amount: sign * Number($('amount').value), reason }),
+      true,
+    )
   }
 }
 $('peer').onclick = () => {
-  if (!token) {
-    state.me = 1 - state.me
-    return poll()
+  if (roomId) {
+    roomId = 0
+    window.scrollTo(0, 0)
+    return render(latest)
   }
-  if (telegram)
-    return tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(state.invite))
-  form.hidden = true
-  $('link').hidden = false
-  $('url').value = telegram ? state.invite : location.origin + '/#' + state.invite
-  $('copy').textContent = 'Скопировать'
-  $('modal').showModal()
+  if (!active && demo) sample.user = (sample.user + 1) % sample.names.length
+  navigate(0)
 }
+$('add').onclick = () => {
+  if (demo)
+    return dialog('Новый друг', 'Имя', 'Добавить', (name) => {
+      sample.pairs.push({ members: [sample.user, sample.names.push(name) - 1], events: [] })
+      return refresh()
+    })
+  invitation()
+}
+function invitation(group) {
+  run(async () => {
+    const { invite } = await request({ action: 'invite', group })
+    $('link').querySelector('h2').textContent = group ? 'Пригласить в группу' : 'Ссылка для друга'
+    form.hidden = true
+    $('link').hidden = false
+    $('share').hidden = !telegram
+    $('url').value = telegram ? invite : location.origin + '/#join-' + invite
+    $('copy').textContent = 'Скопировать'
+    $('modal').showModal()
+  })
+}
+$('share').onclick = () =>
+  tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent($('url').value))
 $('copy').onclick = async () => {
   $('url').select()
   try {
@@ -425,13 +1115,250 @@ $('copy').onclick = async () => {
       : 'Скопируй выделенный адрес'
   }
 }
-$('plus').disabled = $('minus').disabled = false
-if (token) $('error').textContent = 'Загружаю счёт…'
-if (!telegram) window.onhashchange = () => location.reload()
-poll()
-if (token)
-  setInterval(() => {
-    if (!document.hidden) poll()
-  }, 3000)
+for (const b of document.querySelectorAll('nav button'))
+  b.onclick = () => {
+    if (busy) return
+    tab = b.dataset.tab
+    render(latest)
+  }
+if (joining) {
+  $('close').hidden = true
+  dialog('Принять приглашение', 'Имя', 'Подружиться', async (name) => {
+    const data = await request({ action: 'join', code: hash.slice(5), name })
+    if (data.room) sessionStorage.groupJoined = '1'
+    location.replace('/#' + data.token)
+  })
+  if (token)
+    request()
+      .then((data) => {
+        $('reason').value = data.name
+        $('reason').readOnly = true
+      })
+      .catch(() => {
+        token = ''
+      })
+} else {
+  if (!telegram && token)
+    try {
+      await request()
+      localStorage.friendKey = token
+    } catch {}
+  try {
+    if (sessionStorage.groupJoined) {
+      tab = 'groups'
+      sessionStorage.removeItem('groupJoined')
+    }
+  } catch {}
+  await run(() => refresh())
+  if (!demo)
+    setInterval(async () => {
+      if (document.hidden || busy || polling) return
+      polling = true
+      try {
+        await refresh()
+      } catch (e) {
+        $('error').textContent = e.message
+      } finally {
+        polling = false
+      }
+    }, 3000)
+}
+
+function dress(node, gear = {}, base = '#fffdf8') {
+  node.replaceChildren()
+  for (const item of ['cat', gear.neck, gear.head, gear.eyes]) {
+    if (!item) continue
+    const part = document.createElementNS('http://www.w3.org/2000/svg', 'use')
+    part.setAttribute('href', '#' + item)
+    part.setAttribute('stroke', '#20192c')
+    part.setAttribute('stroke-width', '3')
+    part.setAttribute('stroke-linejoin', 'round')
+    part.setAttribute(
+      'fill',
+      gear.fur === 'mint' ? '#86e5cd' : gear.fur === 'gold' ? '#ffbf54' : base,
+    )
+    node.append(part)
+  }
+}
+function avatar(gear) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('viewBox', '8 0 154 145')
+  svg.setAttribute('aria-hidden', 'true')
+  dress(svg, gear)
+  return svg
+}
+function control(text, click, style = '') {
+  const b = element('button', text)
+  b.className = style
+  b.onclick = click
+  return b
+}
+function showCloset({ progress, gear }) {
+  const root = $('closet')
+  const unlocked = rewards.filter((r, i) => progress[i] >= r[5]).length
+  const hero = avatar(gear)
+  hero.id = 'preview'
+  root.replaceChildren(hero, element('h2', 'Достижения · ' + unlocked + ' из ' + rewards.length))
+  const list = element('div', '')
+  list.className = 'sheet'
+  rewards.forEach(([item, slot, title, goal, label, max], i) => {
+    const available = progress[i] >= max
+    const equipped = gear[slot] === item
+    const row = control('', () => run(() => refresh({ action: 'equip', item })), 'reward')
+    row.disabled = !available
+    row.setAttribute('aria-pressed', String(equipped))
+    const info = element('strong', title)
+    info.append(element('small', goal), element('small', label))
+    row.append(
+      avatar({ [slot]: item }),
+      info,
+      element('b', available ? (equipped ? 'Снять' : 'Надеть') : progress[i] + ' / ' + max),
+    )
+    list.append(row)
+  })
+  root.append(list)
+}
+function showGroups(data) {
+  const root = $('groups')
+  const group = data.groups.find((g) => g.id === roomId)
+  root.replaceChildren()
+  if (!group) {
+    root.append(element('h2', 'Мои группы'))
+    if (!data.groups.length)
+      root.append(element('p', 'Создай группу и пригласи друзей. У каждого будет по 100%.'))
+    for (const g of data.groups) {
+      const b = control(
+        '',
+        () => {
+          roomId = g.id
+          chosen = undefined
+          render(data)
+        },
+        'groupCard',
+      )
+      const faces = element('div', '')
+      for (const m of g.members.slice(0, 3)) faces.append(avatar(m.gear))
+      const text = element('strong', g.name)
+      text.append(element('small', 'Участников · ' + g.members.length))
+      b.append(faces, text, element('b', '›'))
+      root.append(b)
+    }
+    root.append(
+      control(
+        '＋ Создать группу',
+        () =>
+          dialog('Новая группа', 'Название', 'Создать', (name) =>
+            refresh({ action: 'createGroup', name }),
+          ),
+        'wide',
+      ),
+    )
+    return
+  }
+  const { members, id, events } = group
+  const member = (uid) => members.find((m) => m.id === uid)
+  const target = member(chosen) || members.find((m) => m.id !== data.uid)
+  chosen = target?.id
+  root.append(element('h2', group.name))
+  const sheet = element('div', '')
+  sheet.className = 'sheet'
+  for (const m of members) {
+    const self = m.id === data.uid
+    const row = control(
+      '',
+      () => {
+        chosen = m.id
+        render(data)
+      },
+      'participant',
+    )
+    row.disabled = self
+    row.setAttribute('aria-pressed', String(chosen === m.id))
+    row.append(avatar(m.gear), element('strong', self ? 'Ты' : m.name), element('b', m.score + '%'))
+    sheet.append(row)
+  }
+  root.append(sheet)
+  root.append(
+    control(
+      '＋ Пригласить в группу',
+      () => {
+        if (!demo) return invitation(id)
+        dialog('В группу', 'Имя', 'Добавить', () =>
+          refresh({ action: 'guest', target: Number($('guest').value), group: id }),
+        )
+        $('reason').parentElement.hidden = true
+        $('reason').required = false
+        $('guest').hidden = false
+        $('guest').replaceChildren()
+        sample.names.forEach((name, i) => {
+          if (!member(i)) $('guest').add(new Option(name, i))
+        })
+        if (!$('guest').length) {
+          $('warning').textContent = 'Все игроки демо уже здесь.'
+          $('send').disabled = true
+        }
+      },
+      'inviteGroup',
+    ),
+  )
+  if (target) {
+    const actions = element('div', '')
+    actions.className = 'actions'
+    for (const sign of [-1, 1]) {
+      const label = sign > 0 ? '＋ Плюс' : '− Минус'
+      actions.append(
+        control(
+          label,
+          () => {
+            const eventId = randomId()
+            dialog(
+              label + ' · ' + target.name,
+              'За что?',
+              'Записать',
+              (reason) =>
+                refresh({
+                  action: 'groupScore',
+                  group: id,
+                  id: eventId,
+                  amount: sign * Number($('amount').value),
+                  target: target.id,
+                  reason,
+                }),
+              true,
+            )
+          },
+          sign > 0 ? 'positive' : 'negative',
+        ),
+      )
+    }
+    root.append(actions)
+  }
+  root.append(element('h2', 'История группы'))
+  if (!events.length) root.append(element('p', 'Здесь появятся плюсы и минусы участников.'))
+  for (const e of events) {
+    const author = member(e.by)
+    const card = element('div', '')
+    card.className = 'entry'
+    const label = (uid) => (uid === data.uid ? 'Ты' : member(uid).name)
+    const info = element('div', '')
+    info.append(
+      element('strong', label(e.by) + ' → ' + label(e.target)),
+      element('div', e.reason || 'Ты прекрасно знаешь почему'),
+      element(
+        'small',
+        new Date(e.time).toLocaleString('ru', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      ),
+    )
+    const amount = element('b', (e.amount > 0 ? '+' : '') + e.amount + '%')
+    amount.className = e.amount > 0 ? 'positive' : 'negative'
+    card.append(avatar(author.gear), info, amount)
+    root.append(card)
+  }
+}
 </script>
 </html>

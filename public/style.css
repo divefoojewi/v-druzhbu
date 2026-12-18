@@ -175,3 +175,350 @@ input {
 p:empty {
   display: none;
 }
+[hidden] {
+  display: none !important;
+}
+#home {
+  margin-top: 32px;
+}
+#friends {
+  border: 3px solid;
+  border-radius: 24px;
+  box-shadow: 0 5px;
+  background: var(--paper);
+  padding: 0 16px;
+}
+#friends button {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 18px 0;
+  background: none;
+}
+#friends button + button {
+  border-top: 2px dashed #ded9e3;
+}
+#friends svg {
+  width: 52px;
+  max-width: 100%;
+  margin: 0;
+}
+#friends strong {
+  font-size: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#friends small {
+  font-weight: 400;
+}
+#friends b {
+  font-size: 21px;
+  text-align: right;
+  max-width: 112px;
+  overflow-wrap: anywhere;
+}
+#friends em {
+  display: block;
+  font: bold 13px Arial;
+  color: #9e302c;
+  margin-top: 6px;
+}
+#friends p {
+  text-align: center;
+  line-height: 1.5;
+}
+#add,
+#share {
+  width: 100%;
+  background: var(--green);
+  margin-top: 22px;
+}
+#who,
+#title,
+#label,
+.dispute {
+  overflow-wrap: anywhere;
+}
+
+.normal {
+  display: var(--normal, inline);
+}
+.sad {
+  display: var(--sad, none);
+}
+.angry {
+  display: var(--angry, none);
+}
+.happy {
+  display: var(--happy, none);
+}
+.crown {
+  display: var(--crown, none);
+}
+#cats:is(.sad, .angry, .happy) {
+  display: block;
+  --normal: none;
+}
+#cats.sad {
+  --sad: inline;
+}
+#cats.angry {
+  --angry: inline;
+}
+#cats.happy {
+  --happy: inline;
+}
+#cats.royal {
+  --crown: inline;
+}
+.heart,
+#cats.love .spark {
+  display: none;
+}
+#cats.love .heart {
+  display: inline;
+}
+#friends svg {
+  border-radius: 50%;
+}
+.dispute {
+  overflow-wrap: anywhere;
+}
+#cats :is(.sad, .angry, .happy, .crown, .heart),
+#cats:is(.sad, .angry, .happy) .normal,
+#cats.love .spark {
+  display: none;
+}
+#cats.sad .sad,
+#cats.angry .angry,
+#cats.happy .happy,
+#cats.royal .crown,
+#cats.love .heart {
+  display: inline;
+}
+.dispute {
+  margin: -5px 0 14px;
+  font-size: 15px;
+}
+.dispute button {
+  padding: 8px 12px;
+  border-width: 2px;
+  box-shadow: 0 2px;
+  margin: 6px 6px 4px 0;
+  font-size: 14px;
+}
+.dispute button:first-of-type {
+  background: #ffe37d;
+}
+.row .cancelled {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+#modal h2 {
+  padding-right: 20px;
+}
+@media (max-width: 370px) {
+  #friends button {
+    grid-template-columns: 40px 1fr auto;
+    gap: 8px;
+  }
+  #friends strong,
+  #friends b {
+    font-size: 17px;
+  }
+  header button {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+}
+nav {
+  display: flex;
+  margin: 25px 0 22px;
+  gap: 4px;
+  padding: 4px;
+  border: 2px solid;
+  border-radius: 20px;
+  background: #b2a1f2;
+}
+nav button {
+  flex: 1;
+  background: none;
+  font-size: 15px;
+  border: 0;
+  box-shadow: none;
+  padding: 10px 0;
+  border-radius: 14px;
+}
+nav button[aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: 0 2px var(--ink);
+}
+#groups,
+#closet {
+  overflow-wrap: anywhere;
+}
+.sheet,
+.entry,
+.groupCard {
+  background: var(--paper);
+  border: 3px solid;
+  border-radius: 23px;
+  box-shadow: 0 4px var(--ink);
+  overflow: hidden;
+}
+.sheet button,
+.entry,
+.groupCard {
+  display: grid;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 9px;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  padding: 13px 12px;
+}
+.sheet button {
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.sheet button + button {
+  border-top: 1px dashed #c5bccd;
+}
+.sheet button[aria-pressed='true'] {
+  background: #fff0aa;
+}
+.sheet button:disabled {
+  cursor: default;
+  transform: none;
+}
+.sheet svg,
+.entry svg,
+.groupCard svg {
+  width: 52px;
+  max-width: none;
+  margin: 0;
+}
+.sheet small {
+  font-weight: 400;
+  font-size: 13px;
+}
+.reward small:last-child {
+  font-weight: 700;
+  color: #68429c;
+}
+.reward b {
+  font-size: 13px;
+  padding: 8px;
+  background: var(--green);
+  border-radius: 11px;
+}
+.reward:disabled b {
+  background: #eee9f5;
+}
+.reward:disabled svg {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+#preview {
+  width: 142px;
+  margin: 0 auto 18px;
+  border-bottom: 3px solid;
+}
+.groupCard {
+  grid-template-columns: auto 1fr auto;
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+.groupCard div {
+  display: flex;
+}
+.groupCard svg + svg {
+  margin-left: -23px;
+}
+.groupCard b {
+  font-size: 32px;
+}
+.wide,
+.inviteGroup {
+  width: 100%;
+  margin: 16px 0;
+  background: var(--green);
+}
+.inviteGroup {
+  font-size: 15px;
+  padding: 9px;
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed;
+}
+.sheet .participant {
+  grid-template-columns: 40px 1fr auto;
+  padding: 6px 12px;
+}
+.participant svg {
+  width: 40px;
+}
+.participant b,
+.entry b {
+  max-width: 95px;
+  overflow-wrap: anywhere;
+}
+.positive {
+  background: var(--green);
+}
+.negative {
+  background: var(--red);
+}
+.entry {
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  margin: 14px 0;
+  font-size: 15px;
+}
+.entry svg {
+  width: 38px;
+}
+.entry b {
+  padding: 5px 7px;
+  border-radius: 8px;
+}
+.entry strong {
+  display: block;
+  color: #423857;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.entry small {
+  font-size: 12px;
+}
+#guest {
+  width: 100%;
+  margin: 12px 0 22px;
+  padding: 12px;
+  font: inherit;
+  border: 2px solid;
+  border-radius: 14px;
+}
+#unlocked {
+  position: fixed;
+  inset: auto 12px 20px;
+  max-width: 430px;
+  margin: auto;
+  background: #ffe37d;
+  border: 3px solid;
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  font-weight: 700;
+  box-shadow: 0 4px;
+  z-index: 5;
+  pointer-events: none;
+}

@@ -6,24 +6,47 @@
 <title>В дружбу</title>
 <link rel="stylesheet" href="style.css">
 <main>
-<header><b>В дружбу<span>✦</span></b><button id="peer" hidden>Позвать друга</button></header>
+<header><b>В дружбу<span>✦</span></b><button id="peer" hidden>← Все друзья</button></header>
+<nav hidden><button data-tab="home">Друзья</button><button data-tab="groups">Группы</button><button data-tab="closet">Мой кот</button></nav>
 <p id="error" role="alert"></p>
+<div id="unlocked" role="status" hidden></div>
+<div id="groups" hidden></div>
+<div id="closet" hidden></div>
+<div id="home" hidden>
+<h2>Мои друзья</h2>
+<div id="friends"></div>
+<button id="add">＋ Добавить друга</button>
+</div>
+<div id="detail" hidden>
 <section>
-<svg viewBox="0 0 320 145" width="310" aria-hidden="true">
+<svg id="cats" viewBox="0 0 320 145" width="310" aria-hidden="true">
 <defs>
 <g id="cat" stroke="#20192c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
 <path d="M37 145Q15 123 31 84L29 37Q29 27 38 32L69 51Q84 47 99 51L122 32Q131 27 131 38L129 81Q144 117 126 145"/>
-<path d="M63 81l9 4-9 5M104 80l-8 5 8 4M78 94q4 7 8 0 4 7 8 0" fill="none"/>
+<path class="normal" d="M63 81l9 4-9 5M104 80l-8 5 8 4M78 94q4 7 8 0 4 7 8 0" fill="none"/>
 <path d="M104 133Q124 117 139 71C146 52 164 62 159 82Q154 117 141 145"/>
 <path d="M50 99l5-5m3 7 5-5" stroke="#ff827a"/>
+<path class="sad" d="M61 88l10 -4m28 0 10 4M79 100q6 -8 12 0" fill="none"/>
+<path class="angry" d="M59 79l14 9m26 0 14 -9M77 101l5 -6 5 5 6 -5" fill="none"/>
+<path class="happy" d="M58 88q7 -12 14 0m26 0q7 -12 14 0M75 95q10 20 20 0Z" fill="#ff827a"/>
+</g>
+<g id="bow"><path fill="#ff646b" d="M81 122Q46 93 51 130Q52 146 81 129Q110 147 111 126Q114 96 81 122Z"/><circle cx="81" cy="125" r="7" fill="#ffbc83"/></g>
+<g id="scarf" fill="#679bff"><path d="M40 107Q78 119 121 106L120 124Q77 138 40 122Z"/><path d="M85 114L105 111 114 144H92Z"/></g>
+<g id="heart"><path d="M44 110L82 126 116 110" fill="none"/><path fill="#ff6ca5" d="M81 143C45 120 74 111 81 125C94 108 114 125 81 143Z"/></g>
+<g id="sprout"><path d="M83 47V23"/><path fill="#96ed68" d="M83 33Q50 34 52 9Q79 7 83 33Q88 5 113 8Q116 32 83 33Z"/></g>
+<g id="cap"><path fill="#7465f4" d="M47 54Q46 10 82 10Q116 10 118 54Z"/><path fill="#92bbff" d="M66 51Q144 34 132 56Q116 64 66 51Z"/><circle cx="79" cy="31" r="8" fill="#fffdf8"/></g>
+<g id="shades" fill="#302842"><path d="M43 76H81Q80 99 62 96Q48 96 43 76ZM89 76H127Q121 99 104 96Q91 95 89 76ZM81 81H89"/><path stroke="white" d="M61 81L56 87M106 81L101 87"/></g>
+<g id="stars" fill="#ffe37d"><path id="star" d="M62 64L69 76 83 78 73 88 75 101 62 95 49 101 51 88 41 78 55 76Z"/><use href="#star" x="46"/></g>
+<g id="crown"><path d="M64 54L55 18 76 32 86 5 98 32 118 18 108 54Z" fill="#ffe37d"/>
 </g></defs>
-<use href="#cat" fill="#fffdf8"/>
-<use href="#cat" transform="translate(320 0) scale(-1 1)" fill="#ffb452"/>
-<path d="M160 40V18M144 45l-10-12M176 45l10-12" stroke="#20192c" stroke-width="5" stroke-linecap="round"/>
+<g id="leftCat"></g>
+<g id="rightCat" transform="translate(320 0) scale(-1 1)"></g>
+<path class="spark" d="M160 40V18M144 45l-10-12M176 45l10-12" stroke="#20192c" stroke-width="5" stroke-linecap="round"/>
 <path d="M12 5q0 17 12 17Q12 22 12 39Q12 22 0 22Q12 22 12 5M302 59q0 16 13 16-13 0-13 16 0-16-13-16 13 0 13-16" fill="#fff"/>
+<path class="heart" d="M160 57C96 17 145 -4 160 19C175 -4 224 17 160 57Z" fill="#ff827a" stroke="#20192c" stroke-width="4"/>
 </svg>
 <article>
-<strong>Друг у тебя</strong>
+<strong id="who">Друг у тебя</strong>
 <div id="score">100%</div>
 <b id="rank">Свой в доску</b>
 <footer>Ты у друга <b id="mine">100%</b></footer>
@@ -35,16 +58,18 @@
 </div>
 <h2>За что?</h2>
 <div id="history"></div>
+</div>
 </main>
 <dialog id="modal">
 <button type="button" id="close" aria-label="Закрыть">×</button><form>
 <h2 id="title"></h2>
-<label>Сколько процентов?<input id="amount" type="number" inputmode="numeric" min="1" max="9007199254740991" required></label>
-<label>За что? <small>Можно пропустить</small><input id="reason" maxlength="120" placeholder="Например, скинул годный мем"></label>
+<select id="guest" hidden aria-label="Друг"></select><label id="number">Сколько процентов?<input id="amount" type="number" inputmode="numeric" min="1" max="9007199254740991" required></label>
+<label><span id="label">За что?</span> <small id="optional">Можно пропустить</small><input id="reason" maxlength="120" placeholder="Например, скинул годный мем"></label>
 <button id="send">Записать</button>
 <p id="warning" role="alert"></p>
 </form>
-<div id="link" hidden><h2>Ссылка для друга</h2>Отправь её только другу. По ней можно менять твой счёт.<input id="url" aria-label="Ссылка для друга" readonly><button id="copy">Скопировать</button></div>
+<div id="link" hidden><h2>Ссылка для друга</h2>Ссылка для одного друга. Действует сутки.<input id="url" aria-label="Ссылка для друга" readonly><button id="copy">Скопировать</button></div>
+<button id="share" hidden>Отправить в Telegram</button>
 </dialog>
 <script type="module" src="app.js"></script>
 </html>
