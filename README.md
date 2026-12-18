@@ -7,7 +7,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/divefoojewi/v-druzhbu/raw/refs/heads/main/demo.html"><b>Скачать демо</b></a>
-  &nbsp;·&nbsp; <a href="#telegram">Запустить своего бота</a>
+  &nbsp;·&nbsp; 
 </p>
 
 Мы с другом в шутку говорили «плюс в дружбу» и «минус в дружбу». Однажды захотелось узнать, сколько там на самом деле накопилось. Так появилось мини-приложение для Telegram.
