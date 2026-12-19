@@ -541,6 +541,50 @@ nav button[aria-pressed='true'] {
 #inviteInfo {
   line-height: 1.4;
 }
+#modal:has(#link:not([hidden])) {
+  padding: 20px;
+  max-height: 92dvh;
+}
+#contract,
+#demoContract {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid;
+  margin-bottom: 10px;
+}
+#variant {
+  display: block;
+  margin: auto;
+  font-size: 14px;
+  padding: 7px 13px;
+  border: 2px solid;
+  box-shadow: 0 2px;
+  background: #ffe37d;
+}
+#inviteInfo {
+  font-size: 14px;
+  margin: 12px 0;
+}
+#link #share,
+#story,
+#copy {
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 16px;
+  box-shadow: 0 3px;
+}
+#url {
+  margin: 5px 0 9px;
+  padding: 8px;
+  font-size: 14px;
+}
+#rotate {
+  margin: 0 auto;
+  padding: 6px;
+}
 </style>
 <main>
 <header><b>В дружбу<span>✦</span></b><button id="peer" hidden>← Все друзья</button></header>
@@ -599,14 +643,17 @@ nav button[aria-pressed='true'] {
 </main>
 <dialog id="modal">
 <button type="button" id="close" aria-label="Закрыть">×</button><form>
-<h2 id="title"></h2>
+<h2 id="title"></h2><img hidden id="demoContract" alt="Договор о дружбе">
 <select id="guest" hidden aria-label="Друг"></select><label id="number">Сколько процентов?<input id="amount" type="number" inputmode="numeric" min="1" max="9007199254740991" required></label>
 <label><span id="label">За что?</span> <small id="optional">Можно пропустить</small><input id="reason" maxlength="120" placeholder="Например, скинул годный мем"></label>
 <button id="send">Записать</button>
 <p id="warning" role="alert"></p>
 </form>
-<div id="link" hidden><h2>Ссылка для друга</h2><p id="inviteInfo"></p><input id="url" aria-label="Ссылка-приглашение" readonly><button id="copy">Скопировать</button></div>
+<div id="link" hidden><h2>Ссылка для друга</h2><img id="contract" alt="Договор о дружбе">
+<button id="variant" type="button">Другие условия</button>
+<p id="inviteInfo"></p>
 <button id="share" hidden>Отправить в Telegram</button>
+<button id="story" hidden>В историю</button><input id="url" aria-label="Ссылка-приглашение" readonly><button id="copy">Скопировать</button></div>
 <button id="rotate" hidden>Заменить ссылку</button>
 <p id="inviteError" role="alert"></p>
 </dialog>
@@ -720,6 +767,76 @@ export function social(uid, rooms, profile, lookup, personal, body) {
     profile.gear[slot] = profile.gear[slot] === item ? '' : item
   }
   return { groups, progress, gear: profile.gear, uid, message }
+}
+
+// Shared by the browser preview and Telegram's JPEG renderer.
+export function contract({ name, gear = {}, room, members, funny }, defs) {
+  const clean = (value) =>
+    String(value)
+      .replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ')
+      .trim()
+  const label = (value, limit) => {
+    const letters = Array.from(clean(value))
+    return (letters.length > limit ? letters.slice(0, limit - 1).join('') + '…' : letters.join(''))
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+  }
+  const lines = funny
+    ? [
+        'Делиться последней картошкой.',
+        'Прощать плохие шутки.',
+        'Не писать «я уже выхожу» из душа.',
+      ]
+    : ['Отвечать на мемы.', 'Не забывать про шаурму.', 'За минусы отвечать по совести.']
+  const title = room ? 'Договор компании' : 'Договор о дружбе'
+  const caption = room
+    ? '🐾 ' +
+      clean(name) +
+      ' приглашает в «' +
+      clean(room) +
+      '». В группе уже ' +
+      members +
+      ' чел. После вступления видна вся история.'
+    : '🐾 ' + clean(name) + ' предлагает дружбу! У каждого по 100%. Дальше всё зависит от вас.'
+  const button = room ? 'Вступить в группу' : 'Подписать договор'
+  const fur = gear.fur === 'mint' ? '#86e5cd' : gear.fur === 'gold' ? '#ffbf54' : '#fffdf8'
+  const cat = ['cat', gear.neck, gear.head, gear.eyes]
+    .filter(Boolean)
+    .map((id) => '<use xlink:href="#' + id + '"/>')
+    .join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="688" viewBox="0 0 800 688">
+  <defs>${defs.replaceAll('href="#', 'xlink:href="#').replace(/<path class="(sad|angry|happy)"[^>]*(?:\/>|><\/path>)/g, '')}</defs>
+  <rect width="800" height="688" fill="#c9bcff"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#20192c" font-weight="bold">
+    <text x="54" y="78" font-size="35">В дружбу ✦</text>
+    <text x="49" y="158" font-size="65">Договор</text>
+    <text x="50" y="226" font-size="62">${room ? 'компании' : 'о дружбе'}</text>
+    <path d="M470 40q0 34 28 34-28 0-28 34 0-34-28-34 28 0 28-34M740 110q0 20 17 20-17 0-17 20 0-20-17-20 17 0 17-20" fill="white"/>
+    <g transform="translate(470 15) scale(1.75)" fill="${fur}" stroke="#20192c" stroke-width="3" stroke-linejoin="round">${cat}</g>
+    <rect x="34" y="264" width="732" height="400" rx="34"/>
+    <rect x="34" y="255" width="732" height="400" rx="34" fill="#fffdf8" stroke="#20192c" stroke-width="6"/>
+    <text x="70" y="317" font-size="33">${room ? '«' + label(room, 16) + '»' : 'Я обязуюсь'}</text>
+    ${lines.map((line, i) => `<g transform="translate(73 ${355 + i * 55})"><circle cx="15" cy="5" r="18" fill="#bdff81" stroke="#20192c" stroke-width="3"/><path d="M6 4l7 7 12-14" stroke="#20192c" fill="none" stroke-width="4"/><text x="51" y="15" font-weight="normal" font-size="30">${line}</text></g>`).join('')}
+    <path d="M68 519H732" stroke="#cbc4d3" stroke-width="3" stroke-dasharray="10 9"/>
+    <text x="72" y="564" font-size="24" fill="#65587a">Приглашает</text>
+    <text x="70" y="611" font-size="34">${label(name, 12)}</text>
+    <g transform="translate(482 557) rotate(-5)"><rect width="244" height="68" rx="14" fill="#ffe37d" stroke="#20192c" stroke-width="4"/><text x="122" y="44" text-anchor="middle" font-size="26">Старт 100%</text></g>
+  </g></svg>`
+  return {
+    svg,
+    caption,
+    button,
+    text: [
+      caption,
+      '',
+      title,
+      'Я обязуюсь',
+      ...lines.map((line) => '✓ ' + line),
+      '',
+      button + ' ↓',
+    ].join('\n'),
+  }
 }
 const $ = (id) => document.getElementById(id)
 const form = document.querySelector('form')
@@ -870,7 +987,7 @@ async function request(body) {
   })
   if (response.status === 401)
     throw Error(telegram ? 'Открой приложение через /start в боте.' : 'Проверь личную ссылку.')
-  if (response.status === 409) throw Error('Приглашение недействительно или принадлежит тебе.')
+  if (response.status === 409) throw Error('Приглашение недействительно. Открой его заново.')
   if (!response.ok) throw Error('Не удалось выполнить действие. Проверь данные и попробуй снова.')
   return response.json()
 }
@@ -1044,6 +1161,7 @@ function dialog(title, label, send, callback, score = false) {
   if (busy) return
   $('rotate').hidden = true
   $('inviteError').textContent = ''
+  $('demoContract').hidden = true
   form.reset()
   $('guest').hidden = true
   $('reason').parentElement.hidden = false
@@ -1101,21 +1219,58 @@ $('peer').onclick = () => {
   navigate(0)
 }
 $('add').onclick = () => {
-  if (demo)
-    return dialog('Новый друг', 'Имя', 'Добавить', (name) => {
+  if (demo) {
+    dialog('Новый друг', 'Имя', 'Добавить', (name) => {
       sample.pairs.push({ members: [sample.user, sample.names.push(name) - 1], events: [] })
       return refresh()
     })
+    return previewDemo()
+  }
   invitation()
+}
+let currentInvite
+function makeContract(group, funny) {
+  const room = latest.groups.find((g) => g.id === group)
+  const defs = document.querySelector('#cats defs').innerHTML
+  return contract(
+    {
+      name: latest.name,
+      gear: latest.gear,
+      room: room?.name,
+      members: room?.members.length,
+      funny,
+    },
+    defs,
+  )
+}
+function previewDemo(group) {
+  const img = $('demoContract')
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(makeContract(group, false).svg)
+  img.hidden = false
+}
+function previewContract() {
+  const { group, funny } = currentInvite
+  const card = makeContract(group, funny)
+  $('contract').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(card.svg)
+  $('contract').alt = card.text
+  $('variant').textContent = funny ? 'Вернуть условия' : 'Другие условия'
+}
+$('variant').onclick = () => {
+  if (busy) return
+  currentInvite.funny = !currentInvite.funny
+  previewContract()
 }
 function invitation(group, rotate = false) {
   run(async () => {
     const { invite } = await request({ action: rotate ? 'rotateInvite' : 'invite', group })
+    currentInvite = { group, funny: false }
+    previewContract()
+    $('story').hidden = !telegram || !tg?.isVersionAtLeast?.('7.8') || !tg.shareToStory
     $('link').querySelector('h2').textContent = group ? 'Пригласить в группу' : 'Ссылка для друзей'
     $('inviteError').textContent = ''
     $('inviteInfo').textContent = group
-      ? 'Ссылка без срока действия. Каждый, кто по ней вступит, увидит всю историю группы.'
-      : 'Отправь одну ссылку всем друзьям. Она действует без ограничения по времени. С каждым будет свой счёт.'
+      ? 'Ссылка бессрочная. Новые участники увидят всю историю группы.'
+      : 'Одна ссылка для всех друзей. С каждым будет свой счёт.'
     $('rotate').hidden =
       !!group && latest.groups.find((g) => g.id === group)?.members[0]?.id !== latest.uid
     $('rotate').textContent = 'Заменить ссылку'
@@ -1133,8 +1288,46 @@ function invitation(group, rotate = false) {
     if (!$('modal').open) $('modal').showModal()
   })
 }
-$('share').onclick = () =>
-  tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent($('url').value))
+function shareInvite(story = false) {
+  if (busy) return
+  const link = $('url').value
+  const { group, funny } = currentInvite
+  const card = makeContract(group, funny)
+  const plain = () =>
+    tg.openTelegramLink(
+      'https://t.me/share/url?' +
+        new URLSearchParams({ url: link, text: card.text.replace(' ↓', ' ↑') }),
+    )
+  if (!story && (!tg.shareMessage || !tg.isVersionAtLeast?.('8.0'))) return plain()
+  run(async () => {
+    const button = $(story ? 'story' : 'share')
+    const label = button.textContent
+    button.textContent = 'Готовлю карточку…'
+    $('inviteError').textContent = ''
+    try {
+      const data = await request({ action: 'prepareInvite', group, funny, story, link })
+      if (story)
+        tg.shareToStory(data.photoUrl, {
+          text: card.caption + '\n' + link,
+          widget_link: { url: link, name: card.button },
+        })
+      else
+        tg.shareMessage(data.messageId, (ok) => {
+          if (!ok)
+            $('inviteError').textContent =
+              'Отправка отменена. Можно попробовать ещё раз или скопировать ссылку.'
+        })
+    } catch (error) {
+      if (story || error.message.includes('недействительно')) throw error
+      $('inviteError').textContent = 'Карточка недоступна. Можно отправить договор текстом.'
+      plain()
+    } finally {
+      button.textContent = label
+    }
+  })
+}
+$('share').onclick = () => shareInvite()
+$('story').onclick = () => shareInvite(true)
 $('copy').onclick = async () => {
   $('url').select()
   try {
@@ -1317,6 +1510,7 @@ function showGroups(data) {
         dialog('В группу', 'Имя', 'Добавить', () =>
           refresh({ action: 'guest', target: Number($('guest').value), group: id }),
         )
+        previewDemo(id)
         $('reason').parentElement.hidden = true
         $('reason').required = false
         $('guest').hidden = false

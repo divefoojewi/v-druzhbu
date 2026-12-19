@@ -27,6 +27,7 @@ jobs:
           package-manager-cache: false
       - name: Test and package
         run: |
+          npm ci --ignore-scripts
           npm test
           bash package-amvera.sh
       - name: Push code to Amvera master
@@ -46,7 +47,7 @@ jobs:
           unzip -oq output/druzhba-amvera.zip -d "$repo"
           printf '\nENV APP_REVISION=%s\n' "$GITHUB_SHA" >> "$repo/Dockerfile"
           cd "$repo"
-          git add -- Dockerfile amvera.yml package.json server.js telegram.js store.js public/game.js demo.html
+          git add -- Dockerfile amvera.yml package.json package-lock.json fonts.conf server.js telegram.js store.js public/game.js demo.html
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --allow-empty -m "Deploy $GITHUB_SHA"
           git push origin HEAD:master
       - name: Verify live revision

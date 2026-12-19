@@ -535,3 +535,47 @@ nav button[aria-pressed='true'] {
 #inviteInfo {
   line-height: 1.4;
 }
+#modal:has(#link:not([hidden])) {
+  padding: 20px;
+  max-height: 92dvh;
+}
+#contract,
+#demoContract {
+  display: block;
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid;
+  margin-bottom: 10px;
+}
+#variant {
+  display: block;
+  margin: auto;
+  font-size: 14px;
+  padding: 7px 13px;
+  border: 2px solid;
+  box-shadow: 0 2px;
+  background: #ffe37d;
+}
+#inviteInfo {
+  font-size: 14px;
+  margin: 12px 0;
+}
+#link #share,
+#story,
+#copy {
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 16px;
+  box-shadow: 0 3px;
+}
+#url {
+  margin: 5px 0 9px;
+  padding: 8px;
+  font-size: 14px;
+}
+#rotate {
+  margin: 0 auto;
+  padding: 6px;
+}

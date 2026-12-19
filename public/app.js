@@ -1,4 +1,4 @@
-import { change, scores, social, rewards, groupName } from './game.js'
+import { contract, change, scores, social, rewards, groupName } from './game.js'
 const $ = (id) => document.getElementById(id)
 const form = document.querySelector('form')
 const telegram = location.pathname === '/tg'
@@ -148,7 +148,7 @@ async function request(body) {
   })
   if (response.status === 401)
     throw Error(telegram ? 'Открой приложение через /start в боте.' : 'Проверь личную ссылку.')
-  if (response.status === 409) throw Error('Приглашение недействительно или принадлежит тебе.')
+  if (response.status === 409) throw Error('Приглашение недействительно. Открой его заново.')
   if (!response.ok) throw Error('Не удалось выполнить действие. Проверь данные и попробуй снова.')
   return response.json()
 }
@@ -322,6 +322,7 @@ function dialog(title, label, send, callback, score = false) {
   if (busy) return
   $('rotate').hidden = true
   $('inviteError').textContent = ''
+  $('demoContract').hidden = true
   form.reset()
   $('guest').hidden = true
   $('reason').parentElement.hidden = false
@@ -379,21 +380,58 @@ $('peer').onclick = () => {
   navigate(0)
 }
 $('add').onclick = () => {
-  if (demo)
-    return dialog('Новый друг', 'Имя', 'Добавить', (name) => {
+  if (demo) {
+    dialog('Новый друг', 'Имя', 'Добавить', (name) => {
       sample.pairs.push({ members: [sample.user, sample.names.push(name) - 1], events: [] })
       return refresh()
     })
+    return previewDemo()
+  }
   invitation()
+}
+let currentInvite
+function makeContract(group, funny) {
+  const room = latest.groups.find((g) => g.id === group)
+  const defs = document.querySelector('#cats defs').innerHTML
+  return contract(
+    {
+      name: latest.name,
+      gear: latest.gear,
+      room: room?.name,
+      members: room?.members.length,
+      funny,
+    },
+    defs,
+  )
+}
+function previewDemo(group) {
+  const img = $('demoContract')
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(makeContract(group, false).svg)
+  img.hidden = false
+}
+function previewContract() {
+  const { group, funny } = currentInvite
+  const card = makeContract(group, funny)
+  $('contract').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(card.svg)
+  $('contract').alt = card.text
+  $('variant').textContent = funny ? 'Вернуть условия' : 'Другие условия'
+}
+$('variant').onclick = () => {
+  if (busy) return
+  currentInvite.funny = !currentInvite.funny
+  previewContract()
 }
 function invitation(group, rotate = false) {
   run(async () => {
     const { invite } = await request({ action: rotate ? 'rotateInvite' : 'invite', group })
+    currentInvite = { group, funny: false }
+    previewContract()
+    $('story').hidden = !telegram || !tg?.isVersionAtLeast?.('7.8') || !tg.shareToStory
     $('link').querySelector('h2').textContent = group ? 'Пригласить в группу' : 'Ссылка для друзей'
     $('inviteError').textContent = ''
     $('inviteInfo').textContent = group
-      ? 'Ссылка без срока действия. Каждый, кто по ней вступит, увидит всю историю группы.'
-      : 'Отправь одну ссылку всем друзьям. Она действует без ограничения по времени. С каждым будет свой счёт.'
+      ? 'Ссылка бессрочная. Новые участники увидят всю историю группы.'
+      : 'Одна ссылка для всех друзей. С каждым будет свой счёт.'
     $('rotate').hidden =
       !!group && latest.groups.find((g) => g.id === group)?.members[0]?.id !== latest.uid
     $('rotate').textContent = 'Заменить ссылку'
@@ -411,8 +449,46 @@ function invitation(group, rotate = false) {
     if (!$('modal').open) $('modal').showModal()
   })
 }
-$('share').onclick = () =>
-  tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent($('url').value))
+function shareInvite(story = false) {
+  if (busy) return
+  const link = $('url').value
+  const { group, funny } = currentInvite
+  const card = makeContract(group, funny)
+  const plain = () =>
+    tg.openTelegramLink(
+      'https://t.me/share/url?' +
+        new URLSearchParams({ url: link, text: card.text.replace(' ↓', ' ↑') }),
+    )
+  if (!story && (!tg.shareMessage || !tg.isVersionAtLeast?.('8.0'))) return plain()
+  run(async () => {
+    const button = $(story ? 'story' : 'share')
+    const label = button.textContent
+    button.textContent = 'Готовлю карточку…'
+    $('inviteError').textContent = ''
+    try {
+      const data = await request({ action: 'prepareInvite', group, funny, story, link })
+      if (story)
+        tg.shareToStory(data.photoUrl, {
+          text: card.caption + '\n' + link,
+          widget_link: { url: link, name: card.button },
+        })
+      else
+        tg.shareMessage(data.messageId, (ok) => {
+          if (!ok)
+            $('inviteError').textContent =
+              'Отправка отменена. Можно попробовать ещё раз или скопировать ссылку.'
+        })
+    } catch (error) {
+      if (story || error.message.includes('недействительно')) throw error
+      $('inviteError').textContent = 'Карточка недоступна. Можно отправить договор текстом.'
+      plain()
+    } finally {
+      button.textContent = label
+    }
+  })
+}
+$('share').onclick = () => shareInvite()
+$('story').onclick = () => shareInvite(true)
 $('copy').onclick = async () => {
   $('url').select()
   try {
@@ -595,6 +671,7 @@ function showGroups(data) {
         dialog('В группу', 'Имя', 'Добавить', () =>
           refresh({ action: 'guest', target: Number($('guest').value), group: id }),
         )
+        previewDemo(id)
         $('reason').parentElement.hidden = true
         $('reason').required = false
         $('guest').hidden = false

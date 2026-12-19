@@ -62,14 +62,17 @@
 </main>
 <dialog id="modal">
 <button type="button" id="close" aria-label="Закрыть">×</button><form>
-<h2 id="title"></h2>
+<h2 id="title"></h2><img hidden id="demoContract" alt="Договор о дружбе">
 <select id="guest" hidden aria-label="Друг"></select><label id="number">Сколько процентов?<input id="amount" type="number" inputmode="numeric" min="1" max="9007199254740991" required></label>
 <label><span id="label">За что?</span> <small id="optional">Можно пропустить</small><input id="reason" maxlength="120" placeholder="Например, скинул годный мем"></label>
 <button id="send">Записать</button>
 <p id="warning" role="alert"></p>
 </form>
-<div id="link" hidden><h2>Ссылка для друга</h2><p id="inviteInfo"></p><input id="url" aria-label="Ссылка-приглашение" readonly><button id="copy">Скопировать</button></div>
+<div id="link" hidden><h2>Ссылка для друга</h2><img id="contract" alt="Договор о дружбе">
+<button id="variant" type="button">Другие условия</button>
+<p id="inviteInfo"></p>
 <button id="share" hidden>Отправить в Telegram</button>
+<button id="story" hidden>В историю</button><input id="url" aria-label="Ссылка-приглашение" readonly><button id="copy">Скопировать</button></div>
 <button id="rotate" hidden>Заменить ссылку</button>
 <p id="inviteError" role="alert"></p>
 </dialog>

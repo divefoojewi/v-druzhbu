@@ -214,3 +214,51 @@ test('Обновление приходит в личные чаты один р
     assert.equal(m.reply_markup.inline_keyboard[0][0].web_app.url, 'https://example.org/tg')
   }
 })
+
+test('Договор сохраняет ссылку, показывает кота и передаёт Telegram JPEG без личной истории', async (t) => {
+  const { createBot } = await import('./telegram.js')
+  const { contract } = await import('./public/game.js')
+  const defs = readFileSync('public/index.html', 'utf8').split('<defs>')[1].split('</defs>')[0]
+  const person = { id: 1, auth: '123', name: 'А & Б <кот>' }
+  const gear = { neck: 'bow', eyes: 'stars', head: 'sprout' }
+  const { svg } = contract({ ...person, gear }, defs)
+  assert.match(svg, /А &amp; Б &lt;кот&gt;/)
+  assert.match(svg, /xlink:href="#sprout"/)
+  const store = {
+    view: () => ({
+      data: {
+        gear,
+        groups: [{ id: 2, name: 'Банда', members: [1, 2], events: [{ reason: 'тайна' }] }],
+      },
+    }),
+  }
+  const bot = createBot('test', 'https://example.org', store)
+  const link = 'https://t.me/test?start=code'
+  const sent = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    sent.push({ url, ...JSON.parse(options.body) })
+    return { json: async () => ({ ok: true, result: { id: 'prepared' } }) }
+  })
+  for (const group of [undefined, 2]) {
+    assert.equal((await bot.prepare(person, link, group, true, defs)).messageId, 'prepared')
+    const { url, result, user_id } = sent.at(-1)
+    assert.match(url, /savePreparedInlineMessage$/)
+    assert.equal(user_id, 123)
+    assert.equal(result.type, 'photo')
+    assert.doesNotMatch(JSON.stringify(result), /тайна/)
+    assert.equal(result.reply_markup.inline_keyboard[0][0].url, link)
+    assert.equal(
+      result.reply_markup.inline_keyboard[0][0].text,
+      group ? 'Вступить в группу' : 'Подписать договор',
+    )
+    const jpeg = bot.photo(new URL(result.photo_url).pathname)
+    assert.equal(jpeg.readUInt16BE(0), 0xffd8)
+    assert.ok(jpeg.length < 5000000)
+  }
+  const story = await bot.prepare(person, link, 2, false, defs, true)
+  assert.equal(story.link, link)
+  assert.equal(sent.length, 2)
+  assert.ok(bot.photo(new URL(story.photoUrl).pathname))
+  t.mock.method(Date, 'now', () => Number.MAX_SAFE_INTEGER)
+  assert.equal(bot.photo(new URL(story.photoUrl).pathname), undefined)
+})

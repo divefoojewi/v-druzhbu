@@ -9,3 +9,5 @@
 !store.js
 !public/
 !public/game.js
+!package-lock.json
+!fonts.conf

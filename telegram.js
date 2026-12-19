@@ -1,4 +1,6 @@
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { contract } from './public/game.js'
+import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 
 export function identify(auth, token) {
@@ -32,6 +34,55 @@ export function createBot(token, origin, store) {
     const data = await response.json()
     if (!data.ok) throw Error(method + ' ' + response.status)
     return data.result
+  }
+  // Expose only generated images, with opaque temporary URLs and bounded memory.
+  const cards = new Map()
+  function photo(path) {
+    const card = cards.get(path)
+    if (card && card.expires > Date.now()) return card.jpeg
+  }
+  async function prepare(person, link, group, funny, defs, story = false) {
+    const data = store.view(person.id, 0).data
+    const room = data.groups.find((g) => g.id === group)
+    const {
+      svg,
+      caption,
+      button: label,
+    } = contract(
+      {
+        name: person.name,
+        gear: data.gear,
+        room: room?.name,
+        members: room?.members.length,
+        funny,
+      },
+      defs,
+    )
+    const jpeg = await renderCard(svg)
+    const id = randomUUID()
+    const path = '/cards/' + id + '.jpg'
+    const photoUrl = new URL(path, url).href
+    for (const [key, card] of cards) if (card.expires <= Date.now()) cards.delete(key)
+    while (cards.size >= 48) cards.delete(cards.keys().next().value)
+    cards.set(path, { jpeg, expires: Date.now() + 15 * 60 * 1000 })
+    if (story) return { photoUrl, link }
+    const result = await api('savePreparedInlineMessage', {
+      user_id: Number(person.auth),
+      allow_user_chats: true,
+      allow_group_chats: true,
+      allow_channel_chats: true,
+      result: {
+        type: 'photo',
+        id,
+        photo_url: photoUrl,
+        thumbnail_url: photoUrl,
+        photo_width: 800,
+        photo_height: 688,
+        caption,
+        reply_markup: { inline_keyboard: [[{ text: label, url: link }]] },
+      },
+    })
+    return { messageId: result.id }
   }
   function notify(to, text) {
     if (!/^\d+$/.test(to)) return Promise.resolve()
@@ -106,8 +157,18 @@ export function createBot(token, origin, store) {
   }
   return {
     run,
+    prepare,
+    photo,
     announce,
     notify,
     invite: (code) => username && 'https://t.me/' + username + '?start=' + code,
   }
+}
+
+export async function renderCard(svg) {
+  process.env.FONTCONFIG_PATH ??= fileURLToPath(new URL('.', import.meta.url))
+  process.env.FONTCONFIG_FILE ??= fileURLToPath(new URL('./fonts.conf', import.meta.url))
+  const { default: sharp } = await import('sharp')
+  sharp.cache(false)
+  return sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toBuffer()
 }

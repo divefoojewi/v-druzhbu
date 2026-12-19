@@ -43,6 +43,12 @@ export const server = createServer(async (req, res) => {
       return res.end(readFileSync(new URL('./public/' + name, import.meta.url)))
     }
     const url = new URL(req.url, 'http://localhost')
+    if (bot && req.method === 'GET' && url.pathname.startsWith('/cards/')) {
+      const jpeg = bot.photo(url.pathname)
+      if (!jpeg) return fail(404)
+      res.setHeader('Content-Type', 'image/jpeg')
+      return res.end(jpeg)
+    }
     if (url.pathname != '/api') return fail(404)
     res.setHeader('Content-Type', 'application/json')
     const send = (data) => res.end(JSON.stringify(data))
@@ -72,7 +78,8 @@ export const server = createServer(async (req, res) => {
     const identity = bot ? identify(auth, token) : auth
     const person = identity && store.user(identity)
     if (!person) return fail(401)
-    if (body?.action === 'invite' || body?.action === 'rotateInvite') {
+    const prepare = bot && body?.action === 'prepareInvite'
+    if (prepare || body?.action === 'invite' || body?.action === 'rotateInvite') {
       const rotate = body.action === 'rotateInvite'
       const code =
         body.group === undefined
@@ -80,7 +87,24 @@ export const server = createServer(async (req, res) => {
           : Number.isSafeInteger(body.group) && store.roomInvite(person.id, body.group, rotate)
       if (!code) return fail(404)
       const invite = bot ? bot.invite(code) : code
-      return invite ? send({ invite }) : fail(503)
+      if (!invite) return fail(503)
+      if (prepare) {
+        if (body.link !== invite) return fail(409)
+        const defs = readFileSync(new URL('./public/index.html', import.meta.url), 'utf8')
+          .split('<defs>')[1]
+          .split('</defs>')[0]
+        return send(
+          await bot.prepare(
+            person,
+            invite,
+            body.group,
+            body.funny === true,
+            defs,
+            body.story === true,
+          ),
+        )
+      }
+      return send({ invite })
     }
     const id = Number(url.searchParams.get('pair'))
     let result

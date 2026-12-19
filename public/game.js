@@ -109,3 +109,73 @@ export function social(uid, rooms, profile, lookup, personal, body) {
   }
   return { groups, progress, gear: profile.gear, uid, message }
 }
+
+// Shared by the browser preview and Telegram's JPEG renderer.
+export function contract({ name, gear = {}, room, members, funny }, defs) {
+  const clean = (value) =>
+    String(value)
+      .replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ')
+      .trim()
+  const label = (value, limit) => {
+    const letters = Array.from(clean(value))
+    return (letters.length > limit ? letters.slice(0, limit - 1).join('') + '…' : letters.join(''))
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+  }
+  const lines = funny
+    ? [
+        'Делиться последней картошкой.',
+        'Прощать плохие шутки.',
+        'Не писать «я уже выхожу» из душа.',
+      ]
+    : ['Отвечать на мемы.', 'Не забывать про шаурму.', 'За минусы отвечать по совести.']
+  const title = room ? 'Договор компании' : 'Договор о дружбе'
+  const caption = room
+    ? '🐾 ' +
+      clean(name) +
+      ' приглашает в «' +
+      clean(room) +
+      '». В группе уже ' +
+      members +
+      ' чел. После вступления видна вся история.'
+    : '🐾 ' + clean(name) + ' предлагает дружбу! У каждого по 100%. Дальше всё зависит от вас.'
+  const button = room ? 'Вступить в группу' : 'Подписать договор'
+  const fur = gear.fur === 'mint' ? '#86e5cd' : gear.fur === 'gold' ? '#ffbf54' : '#fffdf8'
+  const cat = ['cat', gear.neck, gear.head, gear.eyes]
+    .filter(Boolean)
+    .map((id) => '<use xlink:href="#' + id + '"/>')
+    .join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="688" viewBox="0 0 800 688">
+  <defs>${defs.replaceAll('href="#', 'xlink:href="#').replace(/<path class="(sad|angry|happy)"[^>]*(?:\/>|><\/path>)/g, '')}</defs>
+  <rect width="800" height="688" fill="#c9bcff"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#20192c" font-weight="bold">
+    <text x="54" y="78" font-size="35">В дружбу ✦</text>
+    <text x="49" y="158" font-size="65">Договор</text>
+    <text x="50" y="226" font-size="62">${room ? 'компании' : 'о дружбе'}</text>
+    <path d="M470 40q0 34 28 34-28 0-28 34 0-34-28-34 28 0 28-34M740 110q0 20 17 20-17 0-17 20 0-20-17-20 17 0 17-20" fill="white"/>
+    <g transform="translate(470 15) scale(1.75)" fill="${fur}" stroke="#20192c" stroke-width="3" stroke-linejoin="round">${cat}</g>
+    <rect x="34" y="264" width="732" height="400" rx="34"/>
+    <rect x="34" y="255" width="732" height="400" rx="34" fill="#fffdf8" stroke="#20192c" stroke-width="6"/>
+    <text x="70" y="317" font-size="33">${room ? '«' + label(room, 16) + '»' : 'Я обязуюсь'}</text>
+    ${lines.map((line, i) => `<g transform="translate(73 ${355 + i * 55})"><circle cx="15" cy="5" r="18" fill="#bdff81" stroke="#20192c" stroke-width="3"/><path d="M6 4l7 7 12-14" stroke="#20192c" fill="none" stroke-width="4"/><text x="51" y="15" font-weight="normal" font-size="30">${line}</text></g>`).join('')}
+    <path d="M68 519H732" stroke="#cbc4d3" stroke-width="3" stroke-dasharray="10 9"/>
+    <text x="72" y="564" font-size="24" fill="#65587a">Приглашает</text>
+    <text x="70" y="611" font-size="34">${label(name, 12)}</text>
+    <g transform="translate(482 557) rotate(-5)"><rect width="244" height="68" rx="14" fill="#ffe37d" stroke="#20192c" stroke-width="4"/><text x="122" y="44" text-anchor="middle" font-size="26">Старт 100%</text></g>
+  </g></svg>`
+  return {
+    svg,
+    caption,
+    button,
+    text: [
+      caption,
+      '',
+      title,
+      'Я обязуюсь',
+      ...lines.map((line) => '✓ ' + line),
+      '',
+      button + ' ↓',
+    ].join('\n'),
+  }
+}
