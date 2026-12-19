@@ -27,16 +27,17 @@ export function openStore(file, telegram) {
     return run('INSERT INTO pairs(a,b,events) VALUES(?,?,?)', a, b, JSON.stringify(events))
       .lastInsertRowid
   }
-  function invite(uid, code = key(), reserved = null) {
-    run('DELETE FROM invites WHERE expires < ?', Date.now())
-    run(
-      'INSERT INTO invites VALUES(?,?,?,?)',
-      code,
-      uid,
-      reserved,
-      reserved ? Number.MAX_SAFE_INTEGER : Date.now() + 86400000,
-    )
-    return code
+  // NULL expiry marks reusable links. Existing timed and reserved links stay single-use.
+  function invite(uid, rotate = false) {
+    return transaction(() => {
+      run('DELETE FROM invites WHERE expires < ?', Date.now())
+      const current = get('SELECT code FROM invites WHERE owner=? AND expires IS NULL', uid)
+      if (current && !rotate) return current.code
+      if (rotate) run('DELETE FROM invites WHERE owner=? AND reserved IS NULL', uid)
+      const code = key()
+      run('INSERT INTO invites(code,owner) VALUES(?,?)', code, uid)
+      return code
+    })
   }
   transaction(() => {
     db.exec(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT, auth TEXT UNIQUE);
@@ -48,6 +49,8 @@ export function openStore(file, telegram) {
    CREATE TABLE IF NOT EXISTS profiles(uid INTEGER PRIMARY KEY REFERENCES users, value TEXT);
    CREATE TABLE IF NOT EXISTS rooms(id INTEGER PRIMARY KEY,name TEXT,members TEXT,events TEXT);
    CREATE TABLE IF NOT EXISTS room_links(code TEXT PRIMARY KEY,room INTEGER REFERENCES rooms,expires INTEGER);
+   CREATE UNIQUE INDEX IF NOT EXISTS personal_link ON invites(owner) WHERE expires IS NULL;
+   CREATE UNIQUE INDEX IF NOT EXISTS group_link ON room_links(room) WHERE expires IS NULL;
    CREATE TABLE IF NOT EXISTS releases(version TEXT PRIMARY KEY, last_id INTEGER, max_id INTEGER);
    CREATE TABLE IF NOT EXISTS config(mode INTEGER);`)
     const config = get('SELECT * FROM config')
@@ -65,7 +68,14 @@ export function openStore(file, telegram) {
       pair(...ids, events)
       if (telegram)
         keys.forEach((k, i) => {
-          if (!players[i]) invite(ids[1 - i], k, ids[i])
+          if (!players[i])
+            run(
+              'INSERT INTO invites VALUES(?,?,?,?)',
+              k,
+              ids[1 - i],
+              ids[i],
+              Number.MAX_SAFE_INTEGER,
+            )
         })
     } else if (!telegram) add('Игрок 1')
     run('INSERT INTO config VALUES(?)', Number(telegram))
@@ -88,28 +98,34 @@ export function openStore(file, telegram) {
       return person.auth
     })
   }
-  function roomInvite(uid, id) {
-    if (
-      !get(
-        'SELECT id FROM rooms WHERE id=? AND ? IN (SELECT value FROM json_each(members))',
-        id,
-        uid,
-      )
-    )
-      return
-    const code = key()
-    run('DELETE FROM room_links WHERE expires<?', Date.now())
-    run('INSERT INTO room_links VALUES(?,?,?)', code, id, Date.now() + 86400000)
-    return code
+  function roomInvite(uid, id, rotate = false) {
+    return transaction(() => {
+      const room = get('SELECT members FROM rooms WHERE id=?', id)
+      if (!room) return
+      const members = JSON.parse(room.members)
+      if (!members.includes(uid) || (rotate && members[0] !== uid)) return
+      run('DELETE FROM room_links WHERE expires<?', Date.now())
+      const current = get('SELECT code FROM room_links WHERE room=? AND expires IS NULL', id)
+      if (current && !rotate) return current.code
+      if (rotate) run('DELETE FROM room_links WHERE room=?', id)
+      const code = key()
+      run('INSERT INTO room_links(code,room) VALUES(?,?)', code, id)
+      return code
+    })
   }
   function join(auth, name, code) {
     return transaction(() => {
       const link =
-        code && get('SELECT * FROM invites WHERE code=? AND expires>=?', code, Date.now())
+        code &&
+        get(
+          'SELECT * FROM invites WHERE code=? AND (expires IS NULL OR expires>=?)',
+          code,
+          Date.now(),
+        )
       const room =
         code &&
         get(
-          'SELECT rooms.* FROM rooms JOIN room_links ON room=rooms.id WHERE code=? AND expires>=?',
+          'SELECT rooms.* FROM rooms JOIN room_links ON room=rooms.id WHERE code=? AND (expires IS NULL OR expires>=?)',
           code,
           Date.now(),
         )
@@ -126,7 +142,7 @@ export function openStore(file, telegram) {
         if (!members.includes(person.id)) {
           members.push(person.id)
           run('UPDATE rooms SET members=? WHERE id=?', JSON.stringify(members), room.id)
-          run('DELETE FROM room_links WHERE code=?', code)
+          run('DELETE FROM room_links WHERE code=? AND expires IS NOT NULL', code)
         }
         return { person, room: room.name }
       }
@@ -140,7 +156,7 @@ export function openStore(file, telegram) {
         person.id,
         owner.id,
       )
-      run('DELETE FROM invites WHERE code=?', code)
+      run('DELETE FROM invites WHERE code=? AND expires IS NOT NULL', code)
       return {
         person,
         owner,

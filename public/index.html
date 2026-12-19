@@ -68,8 +68,10 @@
 <button id="send">Записать</button>
 <p id="warning" role="alert"></p>
 </form>
-<div id="link" hidden><h2>Ссылка для друга</h2>Ссылка для одного друга. Действует сутки.<input id="url" aria-label="Ссылка для друга" readonly><button id="copy">Скопировать</button></div>
+<div id="link" hidden><h2>Ссылка для друга</h2><p id="inviteInfo"></p><input id="url" aria-label="Ссылка-приглашение" readonly><button id="copy">Скопировать</button></div>
 <button id="share" hidden>Отправить в Telegram</button>
+<button id="rotate" hidden>Заменить ссылку</button>
+<p id="inviteError" role="alert"></p>
 </dialog>
 <script type="module" src="app.js"></script>
 </html>

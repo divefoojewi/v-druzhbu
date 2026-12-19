@@ -72,11 +72,12 @@ export const server = createServer(async (req, res) => {
     const identity = bot ? identify(auth, token) : auth
     const person = identity && store.user(identity)
     if (!person) return fail(401)
-    if (body?.action === 'invite') {
+    if (body?.action === 'invite' || body?.action === 'rotateInvite') {
+      const rotate = body.action === 'rotateInvite'
       const code =
         body.group === undefined
-          ? store.invite(person.id)
-          : Number.isSafeInteger(body.group) && store.roomInvite(person.id, body.group)
+          ? store.invite(person.id, rotate)
+          : Number.isSafeInteger(body.group) && store.roomInvite(person.id, body.group, rotate)
       if (!code) return fail(404)
       const invite = bot ? bot.invite(code) : code
       return invite ? send({ invite }) : fail(503)

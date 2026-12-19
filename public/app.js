@@ -148,7 +148,7 @@ async function request(body) {
   })
   if (response.status === 401)
     throw Error(telegram ? 'Открой приложение через /start в боте.' : 'Проверь личную ссылку.')
-  if (response.status === 409) throw Error('Ссылка использована, истекла или принадлежит тебе.')
+  if (response.status === 409) throw Error('Приглашение недействительно или принадлежит тебе.')
   if (!response.ok) throw Error('Не удалось выполнить действие. Проверь данные и попробуй снова.')
   return response.json()
 }
@@ -297,7 +297,8 @@ async function run(fn) {
   try {
     await fn()
   } catch (error) {
-    $($('modal').open ? 'warning' : 'error').textContent = error.message
+    $($('modal').open ? (form.hidden ? 'inviteError' : 'warning') : 'error').textContent =
+      error.message
   } finally {
     busy = false
     $('send').disabled = false
@@ -319,6 +320,8 @@ function navigate(id) {
 }
 function dialog(title, label, send, callback, score = false) {
   if (busy) return
+  $('rotate').hidden = true
+  $('inviteError').textContent = ''
   form.reset()
   $('guest').hidden = true
   $('reason').parentElement.hidden = false
@@ -383,16 +386,29 @@ $('add').onclick = () => {
     })
   invitation()
 }
-function invitation(group) {
+function invitation(group, rotate = false) {
   run(async () => {
-    const { invite } = await request({ action: 'invite', group })
-    $('link').querySelector('h2').textContent = group ? 'Пригласить в группу' : 'Ссылка для друга'
+    const { invite } = await request({ action: rotate ? 'rotateInvite' : 'invite', group })
+    $('link').querySelector('h2').textContent = group ? 'Пригласить в группу' : 'Ссылка для друзей'
+    $('inviteError').textContent = ''
+    $('inviteInfo').textContent = group
+      ? 'Ссылка без срока действия. Каждый, кто по ней вступит, увидит всю историю группы.'
+      : 'Отправь одну ссылку всем друзьям. Она действует без ограничения по времени. С каждым будет свой счёт.'
+    $('rotate').hidden =
+      !!group && latest.groups.find((g) => g.id === group)?.members[0]?.id !== latest.uid
+    $('rotate').textContent = 'Заменить ссылку'
+    $('rotate').onclick = () => {
+      $('inviteInfo').textContent =
+        'Старая ссылка перестанет работать. Уже добавленные участники и история сохранятся.'
+      $('rotate').textContent = 'Подтвердить замену'
+      $('rotate').onclick = () => invitation(group, true)
+    }
     form.hidden = true
     $('link').hidden = false
     $('share').hidden = !telegram
     $('url').value = telegram ? invite : location.origin + '/#join-' + invite
     $('copy').textContent = 'Скопировать'
-    $('modal').showModal()
+    if (!$('modal').open) $('modal').showModal()
   })
 }
 $('share').onclick = () =>
