@@ -78,7 +78,7 @@ export const server = createServer(async (req, res) => {
     const identity = bot ? identify(auth, token) : auth
     const person = identity && store.user(identity)
     if (!person) return fail(401)
-    const prepare = bot && body?.action === 'prepareInvite'
+    const prepare = bot && ['prepareInvite', 'sendInvite'].includes(body?.action)
     if (prepare || body?.action === 'invite' || body?.action === 'rotateInvite') {
       const rotate = body.action === 'rotateInvite'
       const code =
@@ -93,16 +93,22 @@ export const server = createServer(async (req, res) => {
         const defs = readFileSync(new URL('./public/index.html', import.meta.url), 'utf8')
           .split('<defs>')[1]
           .split('</defs>')[0]
-        return send(
-          await bot.prepare(
-            person,
-            invite,
-            body.group,
-            body.funny === true,
-            defs,
-            body.story === true,
-          ),
-        )
+        try {
+          return send(
+            await bot.prepare(
+              person,
+              invite,
+              body.group,
+              body.funny === true,
+              defs,
+              body.story === true,
+              body.action === 'sendInvite',
+            ),
+          )
+        } catch (error) {
+          console.warn('Ошибка приглашения', error.code || error.name)
+          return fail(502)
+        }
       }
       return send({ invite })
     }

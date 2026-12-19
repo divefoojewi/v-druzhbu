@@ -262,3 +262,39 @@ test('Договор сохраняет ссылку, показывает ко�
   t.mock.method(Date, 'now', () => Number.MAX_SAFE_INTEGER)
   assert.equal(bot.photo(new URL(story.photoUrl).pathname), undefined)
 })
+
+test('Отправка загружает фото только в чат отправителя и переиспользует файл Telegram', async (t) => {
+  const { createBot } = await import('./telegram.js')
+  const store = { view: () => ({ data: { gear: {}, groups: [] } }) }
+  const bot = createBot('test', 'https://example.org', store)
+  const defs = readFileSync('public/index.html', 'utf8').split('<defs>')[1].split('</defs>')[0]
+  const link = 'https://t.me/test?start=sample'
+  const calls = []
+  let reject = false
+  t.mock.method(globalThis, 'fetch', async (url, { body }) => {
+    if (url.endsWith('/sendPhoto')) {
+      calls.push(body)
+      return {
+        json: async () => ({
+          ok: true,
+          result: { photo: [{ file_id: 'small' }, { file_id: 'large' }] },
+        }),
+      }
+    }
+    calls.push(JSON.parse(body))
+    if (reject) throw Error('offline')
+    return { json: async () => ({ ok: true, result: { id: 'shared' } }) }
+  })
+  const send = () =>
+    bot.prepare({ id: 1, auth: '123', name: 'А' }, link, undefined, false, defs, false, true)
+  assert.deepEqual(await send(), { saved: true, messageId: 'shared' })
+  assert.equal(calls[0].get('chat_id'), '123')
+  assert.equal(calls[0].get('photo').type, 'image/jpeg')
+  assert.ok(calls[0].get('caption').includes(link))
+  assert.equal(calls[1].result.photo_file_id, 'large')
+  assert.equal(calls[1].result.photo_url, undefined)
+  assert.equal(calls[1].result.reply_markup.inline_keyboard[0][0].url, link)
+  reject = true
+  assert.deepEqual(await send(), { saved: true })
+  assert.equal(calls.length, 4)
+})

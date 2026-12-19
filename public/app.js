@@ -142,7 +142,7 @@ async function request(body) {
     method: body ? 'POST' : 'GET',
     headers: { Authorization: token },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(body?.action === 'sendInvite' ? 75000 : 12000),
   }).catch(() => {
     throw Error('Нет связи с сервером.')
   })
@@ -327,7 +327,7 @@ function dialog(title, label, send, callback, score = false) {
   $('guest').hidden = true
   $('reason').parentElement.hidden = false
   form.hidden = false
-  $('link').hidden = $('share').hidden = true
+  $('link').hidden = true
   $('title').textContent = title
   $('number').hidden = $('amount').disabled = $('optional').hidden = !score
   $('reason').required = !score
@@ -411,6 +411,9 @@ function previewDemo(group) {
 }
 function previewContract() {
   const { group, funny } = currentInvite
+  $('delivery').textContent = 'Бот пришлёт тебе копию и откроет выбор чата.'
+  $('share').onclick = sendCard
+  $('share').textContent = 'Отправить карточку'
   const card = makeContract(group, funny)
   $('contract').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(card.svg)
   $('contract').alt = card.text
@@ -443,52 +446,74 @@ function invitation(group, rotate = false) {
     }
     form.hidden = true
     $('link').hidden = false
-    $('share').hidden = !telegram
+    $('chatInvite').hidden = !telegram
     $('url').value = telegram ? invite : location.origin + '/#join-' + invite
     $('copy').textContent = 'Скопировать'
     if (!$('modal').open) $('modal').showModal()
   })
 }
-function shareInvite(story = false) {
-  if (busy) return
-  const link = $('url').value
+$('plainShare').onclick = () => {
   const { group, funny } = currentInvite
-  const card = makeContract(group, funny)
-  const plain = () =>
-    tg.openTelegramLink(
-      'https://t.me/share/url?' +
-        new URLSearchParams({ url: link, text: card.text.replace(' ↓', ' ↑') }),
-    )
-  if (!story && (!tg.shareMessage || !tg.isVersionAtLeast?.('8.0'))) return plain()
+  const text = makeContract(group, funny).text.replace(' ↓', ' ↑')
+  tg.openTelegramLink(
+    'https://t.me/share/url?url=' +
+      encodeURIComponent($('url').value) +
+      '&text=' +
+      encodeURIComponent(text),
+  )
+}
+$('story').onclick = () =>
   run(async () => {
-    const button = $(story ? 'story' : 'share')
-    const label = button.textContent
-    button.textContent = 'Готовлю карточку…'
-    $('inviteError').textContent = ''
+    const { group, funny } = currentInvite
+    const link = $('url').value
+    const card = makeContract(group, funny)
+    const data = await request({ action: 'prepareInvite', group, funny, story: true, link })
+    tg.shareToStory(data.photoUrl, {
+      text: card.caption + '\n' + link,
+      widget_link: { url: link, name: card.button },
+    })
+  })
+function sendCard() {
+  return run(async () => {
+    const invite = currentInvite
+    const { group, funny } = invite
+    const link = $('url').value
+    const fallback = 'Карточка в чате с ботом. Перешли её другу оттуда.'
+    const status = $('delivery')
+    const button = $('share')
+    button.disabled = true
+    status.textContent = 'Готовлю карточку…'
     try {
-      const data = await request({ action: 'prepareInvite', group, funny, story, link })
-      if (story)
-        tg.shareToStory(data.photoUrl, {
-          text: card.caption + '\n' + link,
-          widget_link: { url: link, name: card.button },
-        })
-      else
+      invite.prepared ??= {}
+      let data = invite.prepared[funny]
+      if (!data || data.until < Date.now()) {
+        data = await request({ action: 'sendInvite', group, funny, link })
+        invite.prepared[funny] = { ...data, until: Date.now() + 60000 }
+      }
+      status.textContent = fallback
+      button.textContent = 'Выбрать чат'
+      if (!data.messageId || !tg.shareMessage || !tg.isVersionAtLeast?.('8.0')) {
+        button.textContent = 'Открыть чат с ботом'
+        button.onclick = () => tg.close()
+        return
+      }
+      try {
         tg.shareMessage(data.messageId, (ok) => {
-          if (!ok)
-            $('inviteError').textContent =
-              'Отправка отменена. Можно попробовать ещё раз или скопировать ссылку.'
+          if (currentInvite === invite && currentInvite.funny === funny)
+            status.textContent = ok ? 'Приглашение отправлено!' : fallback
         })
+      } catch {
+        status.textContent = fallback
+      }
     } catch (error) {
-      if (story || error.message.includes('недействительно')) throw error
-      $('inviteError').textContent = 'Карточка недоступна. Можно отправить договор текстом.'
-      plain()
+      status.textContent = error.message.includes('недействительно')
+        ? error.message
+        : 'Не удалось подтвердить отправку. Проверь чат с ботом или отправь текстом.'
     } finally {
-      button.textContent = label
+      button.disabled = false
     }
   })
 }
-$('share').onclick = () => shareInvite()
-$('story').onclick = () => shareInvite(true)
 $('copy').onclick = async () => {
   $('url').select()
   try {

@@ -579,3 +579,16 @@ nav button[aria-pressed='true'] {
   margin: 0 auto;
   padding: 6px;
 }
+
+#delivery {
+  margin: 0 0 12px;
+  line-height: 1.35;
+}
+#plainShare {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 16px;
+  box-shadow: 0 3px;
+}

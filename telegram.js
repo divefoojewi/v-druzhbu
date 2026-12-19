@@ -25,14 +25,18 @@ export function createBot(token, origin, store) {
   let username
   const button = { inline_keyboard: [[{ text: 'Открыть «В дружбу»', web_app: { url: url.href } }]] }
   async function api(method, body) {
+    const multipart = body instanceof FormData
     const response = await fetch('https://api.telegram.org/bot' + token + '/' + method, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      headers: multipart ? undefined : { 'Content-Type': 'application/json' },
+      body: multipart ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(35000),
     })
     const data = await response.json()
-    if (!data.ok) throw Error(method + ' ' + response.status)
+    if (!data.ok) {
+      console.warn('Telegram API', method, data.error_code || response.status)
+      throw Error(method + ' ' + response.status)
+    }
     return data.result
   }
   // Expose only generated images, with opaque temporary URLs and bounded memory.
@@ -41,7 +45,7 @@ export function createBot(token, origin, store) {
     const card = cards.get(path)
     if (card && card.expires > Date.now()) return card.jpeg
   }
-  async function prepare(person, link, group, funny, defs, story = false) {
+  async function prepare(person, link, group, funny, defs, story = false, inbox = false) {
     const data = store.view(person.id, 0).data
     const room = data.groups.find((g) => g.id === group)
     const {
@@ -60,29 +64,47 @@ export function createBot(token, origin, store) {
     )
     const jpeg = await renderCard(svg)
     const id = randomUUID()
+    const keyboard = { inline_keyboard: [[{ text: label, url: link }]] }
+    // A Telegram file_id works without an external image download, even after a restart.
+    if (inbox && !story) {
+      const body = new FormData()
+      body.set('chat_id', person.auth)
+      body.set('photo', new Blob([jpeg], { type: 'image/jpeg' }), 'contract.jpg')
+      body.set('caption', caption + '\n\n' + link)
+      body.set('reply_markup', JSON.stringify(keyboard))
+      const copy = await api('sendPhoto', body)
+      const photoId = copy.photo?.at(-1)?.file_id
+      if (!photoId) return { saved: true }
+      try {
+        return { saved: true, ...(await prepareMessage({ photo_file_id: photoId })) }
+      } catch {
+        console.warn('Карточка в чате бота, не удалось открыть пересылку')
+        return { saved: true }
+      }
+    }
     const path = '/cards/' + id + '.jpg'
     const photoUrl = new URL(path, url).href
     for (const [key, card] of cards) if (card.expires <= Date.now()) cards.delete(key)
     while (cards.size >= 48) cards.delete(cards.keys().next().value)
     cards.set(path, { jpeg, expires: Date.now() + 15 * 60 * 1000 })
     if (story) return { photoUrl, link }
-    const result = await api('savePreparedInlineMessage', {
-      user_id: Number(person.auth),
-      allow_user_chats: true,
-      allow_group_chats: true,
-      allow_channel_chats: true,
-      result: {
-        type: 'photo',
-        id,
-        photo_url: photoUrl,
-        thumbnail_url: photoUrl,
-        photo_width: 800,
-        photo_height: 688,
-        caption,
-        reply_markup: { inline_keyboard: [[{ text: label, url: link }]] },
-      },
+    return prepareMessage({
+      photo_url: photoUrl,
+      thumbnail_url: photoUrl,
+      photo_width: 800,
+      photo_height: 688,
     })
-    return { messageId: result.id }
+
+    async function prepareMessage(image) {
+      const result = await api('savePreparedInlineMessage', {
+        user_id: Number(person.auth),
+        allow_user_chats: true,
+        allow_group_chats: true,
+        allow_channel_chats: true,
+        result: { type: 'photo', id, ...image, caption, reply_markup: keyboard },
+      })
+      return { messageId: result.id }
+    }
   }
   function notify(to, text) {
     if (!/^\d+$/.test(to)) return Promise.resolve()
