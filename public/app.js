@@ -143,7 +143,9 @@ async function request(body) {
     headers: { Authorization: token },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(body?.action === 'sendInvite' ? 75000 : 12000),
-  }).catch(() => {
+  }).catch((error) => {
+    if (error.name === 'TimeoutError')
+      throw Error(body ? 'Сервер долго отвечает. Проверь результат перед повтором.' : 'Сервер долго отвечает. Пробуем снова…')
     throw Error('Нет связи с сервером.')
   })
   if (response.status === 401)
@@ -284,6 +286,7 @@ async function refresh(body) {
   const data = await request(body)
   if (current !== revision) return
   $('error').textContent = ''
+  $('retry').hidden = true
   const snapshot = JSON.stringify(data)
   if (snapshot !== state) {
     state = snapshot
@@ -559,19 +562,28 @@ if (joining) {
       sessionStorage.removeItem('groupJoined')
     }
   } catch {}
-  await run(() => refresh())
-  if (!demo)
-    setInterval(async () => {
-      if (document.hidden || busy || polling) return
-      polling = true
-      try {
-        await refresh()
-      } catch (e) {
-        $('error').textContent = e.message
-      } finally {
-        polling = false
-      }
-    }, 3000)
+  async function poll() {
+    if ((document.hidden && !demo) || busy || polling) return
+    polling = true
+    $('retry').disabled = true
+    try {
+      await refresh()
+    } catch (e) {
+      $('error').textContent = e.message
+      $('retry').hidden = !!latest
+    } finally {
+      polling = false
+      $('retry').disabled = false
+    }
+  }
+  if (!demo) {
+    $('error').textContent = 'Загружаем данные…'
+    $('retry').onclick = poll
+    window.addEventListener('online', poll)
+    document.addEventListener('visibilitychange', poll)
+    setInterval(poll, 3000)
+  }
+  await poll()
 }
 
 function dress(node, gear = {}, base = '#fffdf8') {

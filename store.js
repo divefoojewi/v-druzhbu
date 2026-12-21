@@ -9,8 +9,8 @@ export function openStore(file, telegram) {
   chmodSync(file + '.sqlite', 0o600)
   const run = (sql, ...args) => db.prepare(sql).run(...args)
   const get = (sql, ...args) => db.prepare(sql).get(...args)
-  function transaction(fn) {
-    db.exec('BEGIN IMMEDIATE')
+  function transaction(fn, readOnly = false) {
+    db.exec(readOnly ? 'BEGIN' : 'BEGIN IMMEDIATE')
     try {
       const result = fn()
       db.exec('COMMIT')
@@ -166,6 +166,11 @@ export function openStore(file, telegram) {
     })
   }
   function view(uid, id, body) {
+    // Keep one SQLite snapshot for the whole read, including friend profiles.
+    if (!body) return transaction(() => buildView(uid, id), true)
+    return buildView(uid, id, body)
+  }
+  function buildView(uid, id, body) {
     const personal = []
     const profileFor = (m) =>
       JSON.parse(get('SELECT value FROM profiles WHERE uid=?', m)?.value || '{"gear":{}}')

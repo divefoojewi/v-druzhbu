@@ -21,6 +21,12 @@ const files = {
   '/style.css': ['style.css', 'text/css'],
 }
 export const server = createServer(async (req, res) => {
+  const started = performance.now()
+  res.once?.('finish', () => {
+    const ms = Math.round(performance.now() - started)
+    if (ms > 1000 || res.statusCode >= 500)
+      console.warn('HTTP', req.method, req.url.startsWith('/api') ? 'api' : 'page', res.statusCode, ms, 'ms')
+  })
   res.setHeader('Cache-Control', 'no-store')
   const fail = (code) => res.writeHead(code).end()
   try {
@@ -134,6 +140,13 @@ export const server = createServer(async (req, res) => {
 const host = process.env.HOST || '127.0.0.1'
 if (import.meta.main)
   server.listen(Number(process.env.PORT || 3000), host, () => {
+    let lastTick = performance.now()
+    setInterval(() => {
+      const now = performance.now()
+      const delay = Math.round(now - lastTick - 1000)
+      if (delay > 1000) console.warn('Задержка цикла Node.js', delay, 'мс')
+      lastTick = now
+    }, 1000).unref()
     if (bot)
       return bot.run().catch(() => {
         console.error('Бот недоступен. Проверь BOT_TOKEN и подключение к Telegram.')
